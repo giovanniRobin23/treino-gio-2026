@@ -151,6 +151,30 @@ button:active{transform:scale(.97)}
  .session-actions #shareResult{grid-column:1/-1}
 }
 
+
+
+.exercise-with-map{display:grid;grid-template-columns:66px minmax(0,1fr);gap:12px;align-items:center}
+.exercise-with-map .muscle-map{width:66px;height:94px}
+.exercise-with-map label{min-width:0}
+
+/* Biblioteca de exercícios e mapas musculares */
+.library-panel{border-color:#31514f}
+.library-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.library-tabs button[aria-pressed="true"]{background:#08a6a3;border-color:#08a6a3;color:#fff}
+.library-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.library-card{display:grid;grid-template-columns:74px minmax(0,1fr);gap:12px;align-items:center;padding:12px;border:1px solid var(--line);border-radius:15px;background:var(--panel)}
+.muscle-map{width:74px;height:104px;display:block;background:#f0f5f4;border-radius:12px;padding:5px}
+.muscle-map .body-base{fill:#bdc9c7;stroke:#52636a;stroke-width:1.4}
+.muscle-map .muscle-active{fill:#08a6a3;stroke:#087c79;stroke-width:1}
+.library-card h3{font-size:1rem;margin:0 0 4px}
+.library-card p{font-size:.82rem;color:var(--muted);margin:3px 0}
+.library-card .library-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.library-card button{font-size:.8rem;padding:7px 9px}
+.muscle-labels{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}
+.muscle-labels span{font-size:.68rem;background:#e5f2f0;color:#23504e;border-radius:999px;padding:3px 6px}
+.library-note{font-size:.82rem;color:var(--muted)}
+@media(max-width:420px){.library-grid{grid-template-columns:1fr}.library-card{grid-template-columns:66px minmax(0,1fr)}.muscle-map{width:66px}}
+
 </style>
 </head>
 <body><main>
@@ -177,6 +201,19 @@ button:active{transform:scale(.97)}
   <p id="shareStatus" class="helper" aria-live="polite">Marque os exercícios conforme concluir cada um. O tempo começa no primeiro exercício ou ao iniciar o cronômetro.</p>
   <p class="helper">Toque em “Iniciar 45 s” para usar o contador de cada exercício. Você pode ativar avisos no dispositivo.</p>
 </section>
+</section>
+<section class="panel library-panel" id="exerciseLibrary">
+ <div class="eyebrow">BIBLIOTECA FITCASA</div><h2>Exercícios avulsos</h2>
+ <p class="muted">Escolha uma região ou explore uma sessão completa. Os desenhos destacam as áreas mais envolvidas em cada movimento.</p>
+ <div class="library-tabs" role="group" aria-label="Tipo de exercício">
+  <button type="button" data-library-mode="strength" aria-pressed="true">Fortalecimento</button>
+  <button type="button" data-library-mode="endurance" aria-pressed="false">Resistência</button>
+ </div>
+ <div class="library-tabs" id="libraryRegions" role="group" aria-label="Região muscular">
+  <button type="button" data-region="all" aria-pressed="true">Todas</button><button type="button" data-region="legs" aria-pressed="false">Pernas/glúteos</button><button type="button" data-region="chest" aria-pressed="false">Peito</button><button type="button" data-region="back" aria-pressed="false">Costas</button><button type="button" data-region="shoulders" aria-pressed="false">Ombros/braços</button><button type="button" data-region="core" aria-pressed="false">Core</button>
+ </div>
+ <p class="library-note" id="libraryDescription">Movimentos controlados para desenvolver força geral. Escolha uma opção confortável e mantenha a técnica.</p>
+ <div class="library-grid" id="libraryCards"></div>
 </section>
 <section class="panel"><div class="eyebrow">Entre as séries</div><h2>Timer de descanso</h2><p class="muted">Use entre as séries ou exercícios. O contador fica visível mesmo enquanto você navega nesta página.</p><div class="controls"><button id="enableNotifications">Ativar avisos no dispositivo</button><span id="notificationStatus" class="helper">Avisos desativados</span></div><div class="timer" id="clock">01:00</div><div class="controls"><button data-seconds="30">30 s</button><button data-seconds="60" class="active">60 s</button><button data-seconds="90">90 s</button><button id="timerToggle" class="primary">Iniciar</button><button id="timerReset">Zerar</button></div></section>
 <section class="panel"><h2>Regras simples</h2><ul class="muted"><li>Semana 1: 2 séries por exercício, leve e controlado (deixe 3–4 repetições “na reserva”).</li><li>Semana 2: 3 séries nos três primeiros exercícios; 2 nos demais.</li><li>Semanas 3–4: 3 séries; aumente repetições ou carga apenas mantendo a técnica.</li><li>Spinning contínuo: esforço 4–5/10, em ritmo que permita conversar.</li><li>Intervalado: 5 min leve, 4–6 ciclos de 1 min forte + 2 min leve, 5 min leve.</li><li>Interrompa se sentir dor aguda, tontura ou mal-estar. Descanso também faz parte do treino.</li></ul></section>
@@ -214,7 +251,7 @@ function render(){
  const pct=p.items.length?Math.round(completed/p.items.length*100):(s.finished?100:0);
  document.querySelector("#dayProgressText").textContent=p.items.length?completed+" de "+p.items.length+" exercícios ("+pct+"%)":(s.finished?"Dia de recuperação concluído":"Dia de recuperação");
  document.querySelector("#dayBar").style.width=pct+"%";
- document.querySelector("#exercises").innerHTML=p.items.length?p.items.map((it,i)=>'<article class="exercise '+(s[i]?'done':'')+'"><label><input type="checkbox" data-ex="'+i+'" '+(s[i]?'checked':'')+'><div><div class="name">'+it[0]+'</div><div class="details">'+it[1]+' · '+sets+'</div><a href="'+it[2]+'" target="_blank" rel="noopener">Ver demonstração ↗</a></div></label><div class="exercise-actions"><button class="primary" data-start-ex="'+i+'">▶ Iniciar 45 s</button></div></article>').join(""):'<p class="muted">Dia de descanso. Nenhum exercício obrigatório — aproveite a recuperação.</p>';
+ document.querySelector("#exercises").innerHTML=p.items.length?p.items.map((it,i)=>{const m=muscleInfo[it[0]]||defaultMuscle;return '<article class="exercise '+(s[i]?'done':'')+'"><div class="exercise-with-map">'+muscleMapSvg(m.map)+'<div><label><input type="checkbox" data-ex="'+i+'" '+(s[i]?'checked':'')+'><div><div class="name">'+it[0]+'</div><div class="details">'+it[1]+' · '+sets+'</div><div class="muscle-labels"><span>Principal: '+m.primary+'</span><span>Auxiliar: '+m.secondary+'</span></div><a href="'+it[2]+'" target="_blank" rel="noopener">Ver demonstração ↗</a></div></label></div><div class="exercise-actions"><button class="primary" data-start-ex="'+i+'">▶ Iniciar 45 s</button></div></article>'}).join(""):'<p class="muted">Dia de descanso. Nenhum exercício obrigatório — aproveite a recuperação.</p>';
  document.querySelectorAll("[data-ex]").forEach(input=>input.onchange=()=>{let state=saved(w,selectedDay);if(input.checked&&!state.startedAt){state.startedAt=Date.now();}state[input.dataset.ex]=input.checked;save(w,selectedDay,state);render()});
  document.querySelectorAll("[data-start-ex]").forEach(b=>b.onclick=()=>startExercise(p.items[+b.dataset.startEx][0]));
  const start=document.querySelector("#startSession");
@@ -253,6 +290,72 @@ setShareTheme("light");
 document.querySelector("#shareResult").onclick=shareSessionResult;
 document.querySelector("#finish").onclick=()=>{const w=+document.querySelector("#week").value,state=saved(w,selectedDay),now=Date.now();if(!state.startedAt)state.startedAt=now;state.finished=true;state.completedAt=now;state.durationSeconds=Math.max(0,Math.round((now-state.startedAt)/1000));save(w,selectedDay,state);render()};
 document.querySelector("#reset").onclick=()=>{const w=+document.querySelector("#week").value;save(w,selectedDay,{});render()};
+
+const muscleInfo={
+ "Agachamento com halter":{map:"legs",primary:"Quadríceps e glúteos",secondary:"Adutores e core"},
+ "Flexão inclinada":{map:"chest",primary:"Peitoral",secondary:"Tríceps e deltoide anterior"},
+ "Remada curvada com halteres":{map:"back",primary:"Dorsais e romboides",secondary:"Bíceps e core"},
+ "Levantamento terra romeno":{map:"posterior",primary:"Posteriores e glúteos",secondary:"Lombar estabilizadora"},
+ "Dead bug":{map:"core",primary:"Core profundo",secondary:"Flexores do quadril"},
+ "Elevação de quadril":{map:"glutes",primary:"Glúteos",secondary:"Posteriores da coxa"},
+ "Afundo para trás":{map:"legs",primary:"Quadríceps e glúteos",secondary:"Adutores e panturrilhas"},
+ "Desenvolvimento de ombros":{map:"shoulders",primary:"Deltoides",secondary:"Tríceps e core"},
+ "Rosca bíceps":{map:"arms",primary:"Bíceps",secondary:"Braquial e antebraço"},
+ "Tríceps com halter":{map:"arms",primary:"Tríceps",secondary:"Deltoides estabilizadores"},
+ "Agachamento sumô com halter":{map:"legs",primary:"Adutores e glúteos",secondary:"Quadríceps"},
+ "Remada unilateral":{map:"back",primary:"Dorsais e romboides",secondary:"Bíceps e core"},
+ "Supino com halteres no chão":{map:"chest",primary:"Peitoral",secondary:"Tríceps e deltoide anterior"},
+ "Prancha":{map:"core",primary:"Abdômen e core",secondary:"Ombros e glúteos"},
+ "Caminhada ou mobilidade leve":{map:"full",primary:"Movimento geral",secondary:"Mobilidade e circulação"},
+ "Spinning em ritmo constante":{map:"legs",primary:"Quadríceps e glúteos",secondary:"Panturrilhas e sistema cardiovascular"},
+ "Spinning intervalado":{map:"legs",primary:"Pernas",secondary:"Sistema cardiovascular"}
+};
+const defaultMuscle={map:"full",primary:"Corpo inteiro",secondary:"Estabilizadores"};
+function muscleMapSvg(type){
+ const groups={legs:["legs","glutes","posterior"],chest:["chest"],back:["back"],shoulders:["shoulders","arms"],core:["core"],full:["legs","chest","back","shoulders","core"]};
+ const active=groups[type]||[type];
+ const part=(name,cls="")=>'<ellipse class="'+(active.includes(name)?"muscle-active":"body-base")+'" cx="50" cy="50" rx="10" ry="8"/>';
+ return '<svg class="muscle-map" viewBox="0 0 100 150" role="img" aria-label="Mapa ilustrativo dos grupos musculares"><circle class="body-base" cx="50" cy="13" r="9"/><path class="body-base" d="M39 25 Q50 20 61 25 L66 58 Q64 67 59 70 L62 91 L70 137 L58 140 L50 101 L42 140 L30 137 L38 91 L41 70 Q35 66 34 58 Z"/><path class="body-base" d="M36 28 L20 66 L25 70 L42 44 M64 28 L80 66 L75 70 L58 44"/><path class="'+(active.includes("chest")?"muscle-active":"body-base")+'" d="M39 30 Q50 25 61 30 L59 47 Q50 53 41 47 Z"/><path class="'+(active.includes("back")?"muscle-active":"body-base")+'" d="M40 49 Q50 43 60 49 L58 68 L42 68 Z"/><path class="'+(active.includes("core")?"muscle-active":"body-base")+'" d="M42 51 L58 51 L58 72 L42 72 Z"/><path class="'+(active.includes("shoulders")||active.includes("arms")?"muscle-active":"body-base")+'" d="M35 28 L25 51 L31 56 L42 39 Z M65 28 L75 51 L69 56 L58 39 Z"/><path class="'+(active.some(x=>["legs","glutes","posterior"].includes(x))?"muscle-active":"body-base")+'" d="M40 74 L49 74 L44 111 L38 136 L30 135 L35 103 Z M51 74 L60 74 L65 103 L70 135 L62 136 L56 111 Z"/></svg>';
+}
+const libraryExercises={
+ strength:[
+  {name:"Agachamento com peso corporal",region:"legs",primary:"Quadríceps e glúteos",secondary:"Core",dose:"8–12 repetições",url:"https://www.youtube.com/results?search_query=agachamento+corpo+livre+t%C3%A9cnica"},
+  {name:"Elevação de panturrilha",region:"legs",primary:"Panturrilhas",secondary:"Tornozelos",dose:"10–15 repetições",url:"https://www.youtube.com/results?search_query=elevacao+panturrilha+em+pe"},
+  {name:"Ponte de glúteos",region:"legs",primary:"Glúteos",secondary:"Posteriores",dose:"10–15 repetições",url:"https://www.youtube.com/results?search_query=ponte+gluteos+tecnica"},
+  {name:"Flexão inclinada",region:"chest",primary:"Peitoral",secondary:"Tríceps e ombros",dose:"6–12 repetições",url:"https://www.youtube.com/results?search_query=flexao+inclinada+tecnica"},
+  {name:"Supino com halteres no chão",region:"chest",primary:"Peitoral",secondary:"Tríceps",dose:"8–12 repetições",url:"https://www.youtube.com/results?search_query=supino+halteres+chao"},
+  {name:"Remada unilateral",region:"back",primary:"Dorsais",secondary:"Romboides e bíceps",dose:"8–12 por lado",url:"https://www.youtube.com/results?search_query=remada+unilateral+halter"},
+  {name:"Bird dog",region:"back",primary:"Estabilizadores da coluna",secondary:"Glúteos e core",dose:"6–10 por lado",url:"https://www.youtube.com/results?search_query=bird+dog+exercicio"},
+  {name:"Desenvolvimento de ombros",region:"shoulders",primary:"Deltoides",secondary:"Tríceps",dose:"8–12 repetições",url:"https://www.youtube.com/results?search_query=desenvolvimento+ombros+halteres"},
+  {name:"Rosca bíceps",region:"shoulders",primary:"Bíceps",secondary:"Antebraço",dose:"8–12 repetições",url:"https://www.youtube.com/results?search_query=rosca+biceps+halteres"},
+  {name:"Tríceps com halter",region:"shoulders",primary:"Tríceps",secondary:"Ombros estabilizam",dose:"8–12 repetições",url:"https://www.youtube.com/results?search_query=triceps+halter+tecnica"},
+  {name:"Dead bug",region:"core",primary:"Core profundo",secondary:"Controle lombopélvico",dose:"6–10 por lado",url:"https://www.youtube.com/results?search_query=dead+bug+exercicio"},
+  {name:"Prancha lateral com joelhos apoiados",region:"core",primary:"Oblíquos",secondary:"Estabilizadores do quadril",dose:"15–25 s por lado",url:"https://www.youtube.com/results?search_query=prancha+lateral+joelhos+apoiados"}
+ ],
+ endurance:[
+  {name:"Marcha estacionária",region:"legs",primary:"Pernas e quadris",secondary:"Sistema cardiovascular",dose:"30–45 s em ritmo confortável",url:"https://www.youtube.com/results?search_query=marcha+estacionaria+baixo+impacto"},
+  {name:"Sentar e levantar da cadeira",region:"legs",primary:"Quadríceps e glúteos",secondary:"Equilíbrio",dose:"30 s com controle",url:"https://www.youtube.com/results?search_query=sentar+levantar+cadeira+exercicio"},
+  {name:"Step touch lateral",region:"legs",primary:"Pernas e glúteos",secondary:"Coordenação",dose:"30–45 s",url:"https://www.youtube.com/results?search_query=step+touch+baixo+impacto"},
+  {name:"Flexão na parede",region:"chest",primary:"Peitoral",secondary:"Tríceps e ombros",dose:"30 s com controle",url:"https://www.youtube.com/results?search_query=flexao+na+parede"},
+  {name:"Soco no ar sem carga",region:"chest",primary:"Ombros e braços",secondary:"Core estabilizador",dose:"20–30 s, sem travar cotovelos",url:"https://www.youtube.com/results?search_query=shadow+boxing+iniciante+sem+impacto"},
+  {name:"Remada com elástico",region:"back",primary:"Dorsais e romboides",secondary:"Bíceps",dose:"10–15 repetições",url:"https://www.youtube.com/results?search_query=remada+elastico+tecnica"},
+  {name:"Elevação alternada de braços",region:"shoulders",primary:"Deltoides",secondary:"Estabilizadores",dose:"20–30 s sem carga",url:"https://www.youtube.com/results?search_query=elevacao+alternada+bracos+exercicio"},
+  {name:"Bird dog alternado",region:"core",primary:"Core e coluna",secondary:"Glúteos e ombros",dose:"6–8 por lado",url:"https://www.youtube.com/results?search_query=bird+dog+exercicio"}
+ ]
+};
+let libraryMode="strength",libraryRegion="all";
+function renderLibrary(){
+ const list=libraryExercises[libraryMode].filter(x=>libraryRegion==="all"||x.region===libraryRegion);
+ document.querySelectorAll("[data-library-mode]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.libraryMode===libraryMode)));
+ document.querySelectorAll("[data-region]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.region===libraryRegion)));
+ document.querySelector("#libraryDescription").textContent=libraryMode==="strength"?"Movimentos controlados para desenvolver força geral. Escolha uma opção confortável e mantenha a técnica.":"Circuito de condicionamento moderado. Alterne movimentos e pausas; mantenha um ritmo em que consiga falar frases curtas.";
+ document.querySelector("#libraryCards").innerHTML=list.map(x=>'<article class="library-card">'+muscleMapSvg(x.region)+'<div><h3>'+x.name+'</h3><p>'+x.dose+'</p><div class="muscle-labels"><span>Principal: '+x.primary+'</span><span>Auxiliar: '+x.secondary+'</span></div><div class="library-actions"><button type="button" class="primary" data-library-start="'+x.name+'">▶ Usar timer</button><a href="'+x.url+'" target="_blank" rel="noopener">Técnica ↗</a></div></div></article>').join("");
+ document.querySelectorAll("[data-library-start]").forEach(b=>b.onclick=()=>startExercise(b.dataset.libraryStart));
+}
+document.querySelectorAll("[data-library-mode]").forEach(b=>b.onclick=()=>{libraryMode=b.dataset.libraryMode;libraryRegion="all";renderLibrary()});
+document.querySelectorAll("[data-region]").forEach(b=>b.onclick=()=>{libraryRegion=b.dataset.region;renderLibrary()});
+renderLibrary();
+
 function showClock(){document.querySelector("#clock").textContent=formatTime(remaining)}
 function updateRestMediaSession(playing){
  if(!("mediaSession" in navigator))return;
