@@ -12,8 +12,8 @@ self.addEventListener("activate", event => {
       // Keep the current shell and the immediately previous FitCasa cache
       // for safer rollback/offline recovery; never delete unrelated app caches.
       const previous = keys
-        .filter(key => /^fitcasa-v\\d+$/.test(key) && key !== CACHE)
-        .sort((a, b) => Number(b.match(/v(\\d+)$/)[1]) - Number(a.match(/v(\\d+)$/)[1]))
+        .filter(key => /^fitcasa-v\d+$/.test(key) && key !== CACHE)
+        .sort((a, b) => Number(b.match(/v(\d+)$/)[1]) - Number(a.match(/v(\d+)$/)[1]))
         .slice(1);
       await Promise.all(previous.map(key => caches.delete(key)));
     })
