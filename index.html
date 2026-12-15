@@ -194,10 +194,109 @@ button:active{transform:scale(.97)}
 .free-history-item strong{display:block}
 @media(max-width:430px){.free-settings{grid-template-columns:1fr}.free-choices{grid-template-columns:1fr}}
 
+
+/* FitCasa visual refresh v12: calm surfaces, readable contrast, low-power motion */
+:root{
+ color-scheme:light;
+ --bg:#f5f8f7;--panel:#ffffff;--muted:#52646b;--accent:#078f8c;
+ --line:#d7e2df;--ink:#243640;--surface:#edf4f2;--surface-2:#e4efec;
+ --shadow:0 4px 16px rgba(31,57,61,.07);
+}
+html{background:var(--bg);scroll-behavior:smooth}
+body{background:radial-gradient(ellipse at 50% -20%,#dcefeb 0,transparent 48%),var(--bg);background-attachment:scroll;color:var(--ink)}
+main{padding-top:clamp(12px,3vw,24px)}
+.brand-header{padding:8px 0 14px;transform:none!important}
+.brand-header:before{display:none}
+.brand-header .brand-logo{width:min(100%,142px);max-height:100px;filter:none;margin-bottom:3px}
+.brand-header .eyebrow{margin-top:3px}
+.brand-header h1{font-size:clamp(1.5rem,5vw,2.1rem);margin:3px 0 8px}
+.theme-toggle{display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:6px 11px;border-radius:999px;background:var(--surface);color:var(--ink);border:1px solid var(--line);font-size:.78rem;font-weight:700}
+.panel,.planner-panel{background:var(--panel);border:1px solid var(--line);box-shadow:var(--shadow);border-radius:18px}
+.panel h2{color:var(--ink)}
+.muted,.helper,.details{color:var(--muted)}
+button,select{background:var(--surface);color:var(--ink);border-color:var(--line);min-height:42px}
+button.primary,button.active,.day.active{background:var(--accent);border-color:var(--accent);color:#fff}
+.day{background:var(--surface);color:var(--ink);border:1px solid var(--line)}
+.day.active{box-shadow:inset 0 -3px rgba(255,255,255,.85)}
+.exercise,.library-card,.free-choice{background:var(--surface);border-color:var(--line);box-shadow:none}
+.exercise.done{background:var(--surface-2);border-color:var(--accent)}
+.elapsed-chip{background:var(--surface);border-color:var(--line);color:var(--ink)}
+.progress,.day-progress .progress,.timer-dock .media-track{background:var(--surface-2)}
+.progress span,.day-progress .progress span{background:linear-gradient(90deg,#078f8c,#25b6a8)}
+.library-panel,.free-panel{border-color:var(--line)}
+.muscle-map{background:var(--surface-2)}
+.muscle-map .body-base{fill:#b7c8c4;stroke:#52646b}
+.muscle-map .muscle-active{fill:#078f8c;stroke:#056c69}
+.muscle-labels span,.tag{background:var(--surface-2);color:#176b68}
+.timer-dock{background:var(--panel);color:var(--ink);border:1px solid var(--line);box-shadow:0 8px 26px rgba(23,45,48,.18)}
+.timer-dock .media-art{background:var(--accent)}
+.timer-dock .timer{color:var(--ink)}
+.timer-dock #dockSubtitle,.timer-dock .media-duration{color:var(--muted)}
+.timer-dock .media-track{background:var(--surface-2)}
+.timer-dock .controls button{background:var(--surface);color:var(--ink);border-color:var(--line)}
+.timer-dock .controls button.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+#shareResult{background:var(--surface-2);color:var(--accent);border-color:var(--accent)}
+.choice-dialog{background:var(--panel);color:var(--ink);border-color:var(--line)}
+.choice-dialog p,.theme-option small{color:var(--muted)}
+.theme-option{background:var(--surface);color:var(--ink);border-color:var(--line)}
+.theme-option.active{border-color:var(--accent)}
+.theme-check{color:var(--accent)}
+.theme-swatch{border-color:var(--line)}
+.light-swatch{background:linear-gradient(135deg,#fff 50%,#e4efec 50%)}
+.dark-swatch{background:linear-gradient(135deg,#172a33 50%,#12a69c 50%)}
+#shareStatus{color:var(--muted)}
+a{color:var(--accent)}
+button:focus-visible,select:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #12a69c;outline-offset:2px}
+@media(hover:hover) and (pointer:fine){
+ button:hover{filter:brightness(.98)}
+ .exercise:hover,.exercise:focus-within{transform:translateY(-1px);box-shadow:var(--shadow)}
+}
+@media(max-width:500px){
+ main{padding:12px 12px 44px}
+ .brand-header .brand-logo{width:116px;max-height:82px}
+ .panel{margin:10px 0;padding:13px}
+ .planner-panel{padding:11px 12px}
+ .session-panel{padding:13px}
+ .exercise-with-map{grid-template-columns:56px minmax(0,1fr);gap:9px}
+ .exercise-with-map .muscle-map{width:56px;height:82px}
+ .timer-dock{left:8px;right:8px;bottom:8px}
+}
+:root[data-theme="dark"]{
+ color-scheme:dark;
+ --bg:#101b22;--panel:#172730;--muted:#b2c2c8;--accent:#28b9ad;
+ --line:#30444d;--ink:#eff6f5;--surface:#20343d;--surface-2:#29434a;
+ --shadow:0 4px 18px rgba(0,0,0,.18);
+}
+:root[data-theme="dark"] body{background:radial-gradient(ellipse at 50% -20%,#1c4649 0,transparent 48%),var(--bg);color:var(--ink)}
+:root[data-theme="dark"] .panel,:root[data-theme="dark"] .planner-panel{background:var(--panel);border-color:var(--line)}
+:root[data-theme="dark"] .planner-panel #currentSelection{color:var(--ink)}
+:root[data-theme="dark"] button,:root[data-theme="dark"] select,:root[data-theme="dark"] .day{background:var(--surface);color:var(--ink);border-color:var(--line)}
+:root[data-theme="dark"] button.primary,:root[data-theme="dark"] button.active,:root[data-theme="dark"] .day.active{background:var(--accent);color:#09282a;border-color:var(--accent)}
+:root[data-theme="dark"] .exercise,:root[data-theme="dark"] .library-card,:root[data-theme="dark"] .free-choice{background:var(--surface);border-color:var(--line)}
+:root[data-theme="dark"] .exercise.done{background:#25443f;border-color:var(--accent)}
+:root[data-theme="dark"] .elapsed-chip{background:var(--surface);border-color:var(--line);color:var(--ink)}
+:root[data-theme="dark"] .muscle-map{background:var(--surface-2)}
+:root[data-theme="dark"] .muscle-map .body-base{fill:#526a70;stroke:#a9c0c2}
+:root[data-theme="dark"] .muscle-map .muscle-active{fill:#35c7b9;stroke:#147e79}
+:root[data-theme="dark"] .muscle-labels span,:root[data-theme="dark"] .tag{background:#244b4a;color:#a5e6dc}
+:root[data-theme="dark"] .timer-dock{background:#172730;color:var(--ink);border-color:var(--line)}
+:root[data-theme="dark"] .timer-dock .timer{color:var(--ink)}
+:root[data-theme="dark"] .timer-dock .controls button{background:var(--surface);color:var(--ink);border-color:var(--line)}
+:root[data-theme="dark"] .timer-dock .controls button.primary{background:var(--accent);color:#09282a}
+:root[data-theme="dark"] .choice-dialog{background:var(--panel);color:var(--ink);border-color:var(--line)}
+:root[data-theme="dark"] .theme-option{background:var(--surface);color:var(--ink);border-color:var(--line)}
+:root[data-theme="dark"] .theme-option small{color:var(--muted)}
+:root[data-theme="dark"] .light-swatch{background:linear-gradient(135deg,#fff 50%,#e4efec 50%)}
+:root[data-theme="dark"] .dark-swatch{background:linear-gradient(135deg,#172a33 50%,#12a69c 50%)}
+@media(prefers-reduced-motion:reduce){
+ html{scroll-behavior:auto}
+ *,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}
+
 </style>
 </head>
 <body><main>
-<header class="brand-header"><img class="brand-logo" src="./fitcasa-logo.svg?v=5" alt="FitCasa — Treino em Casa"><div class="eyebrow">SEU TREINO · SEU RITMO</div><h1>Treino em casa.</h1></header>
+<header class="brand-header"><img class="brand-logo" src="./fitcasa-logo.svg?v=5" alt="FitCasa — Treino em Casa"><div class="eyebrow">SEU TREINO · SEU RITMO</div><h1>Treino em casa.</h1><button id="appThemeToggle" class="theme-toggle" type="button" aria-label="Alterar aparência" aria-live="polite">◐ Tema: Sistema</button></header>
 <section class="panel planner-panel" id="plannerPanel">
   <div class="topline">
     <div><div class="eyebrow">PLANO DE TREINO</div><div class="muted" id="currentSelection">Semana 1 · SEG · Força A</div></div>
@@ -665,20 +764,42 @@ if("serviceWorker" in navigator && location.protocol!=="file:"){
  navigator.serviceWorker.addEventListener("controllerchange",()=>{if(!refreshing){refreshing=true;window.location.reload()}});
  window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").then(reg=>reg.update()).catch(()=>{}));
 }
+
+/* Aparência do app: sistema, claro ou escuro. Persistência independente do progresso. */
+const APP_THEME_KEY="fitcasa.appearance.v1";
+const appThemeButton=document.querySelector("#appThemeToggle");
+const appThemeMeta=document.querySelector('meta[name="theme-color"]');
+const appThemeMedia=window.matchMedia("(prefers-color-scheme: dark)");
+function readAppTheme(){try{const value=localStorage.getItem(APP_THEME_KEY);return ["system","light","dark"].includes(value)?value:"system"}catch{return "system"}}
+let appTheme=readAppTheme();
+function applyAppTheme(){
+ const resolved=appTheme==="system"?(appThemeMedia.matches?"dark":"light"):appTheme;
+ document.documentElement.dataset.theme=resolved;
+ appThemeButton.textContent=(appTheme==="system"?"◐ Tema: Sistema":appTheme==="dark"?"◐ Tema: Escuro":"☼ Tema: Claro");
+ appThemeButton.setAttribute("aria-label","Aparência atual: "+(appTheme==="system"?"seguir sistema":appTheme==="dark"?"escura":"clara")+". Toque para alternar.");
+ if(appThemeMeta)appThemeMeta.content=resolved==="dark"?"#101b22":"#f5f8f7";
+}
+appThemeButton.onclick=()=>{
+ appTheme=appTheme==="system"?"light":appTheme==="light"?"dark":"system";
+ try{localStorage.setItem(APP_THEME_KEY,appTheme)}catch(e){}
+ applyAppTheme();
+};
+if(appThemeMedia.addEventListener)appThemeMedia.addEventListener("change",()=>{if(appTheme==="system")applyAppTheme()});
+else if(appThemeMedia.addListener)appThemeMedia.addListener(()=>{if(appTheme==="system")applyAppTheme()});
+applyAppTheme();
+
 render();showClock();setInterval(renderSessionElapsed,1000);
 
-/* Animação progressiva e parallax leve, desligados para quem prefere menos movimento */
+/* Motion policy: short reveal only; no scroll-linked parallax or continuous animation. */
 (function(){
  const reduce=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
  const panels=[...document.querySelectorAll("main > .panel")];
  if(!reduce&&"IntersectionObserver" in window){
-  const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add("revealed");observer.unobserve(entry.target)}}),{threshold:.08});
+  const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{
+   if(entry.isIntersecting){entry.target.classList.add("revealed");observer.unobserve(entry.target)}
+  }),{threshold:.06});
   panels.forEach(panel=>{panel.classList.add("reveal-ready");observer.observe(panel)});
  }else panels.forEach(panel=>panel.classList.add("revealed"));
- if(!reduce){
-  let ticking=false;
-  window.addEventListener("scroll",()=>{if(ticking)return;ticking=true;requestAnimationFrame(()=>{document.documentElement.style.setProperty("--hero-shift",Math.min(16,window.scrollY*.035)+"px");ticking=false})},{passive:true});
- }
 })();
 
 </script></body></html>
