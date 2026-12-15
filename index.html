@@ -293,6 +293,26 @@ button:focus-visible,select:focus-visible,a:focus-visible,input:focus-visible{ou
  *,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 }
 
+
+/* Navegação inferior FitCasa */
+:root{scroll-padding-top:16px;scroll-padding-bottom:calc(92px + env(safe-area-inset-bottom))}
+body{padding-bottom:calc(82px + env(safe-area-inset-bottom))}
+.bottom-nav{position:fixed;z-index:20;left:10px;right:10px;bottom:calc(8px + env(safe-area-inset-bottom));max-width:620px;margin:auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:7px;background:rgba(255,255,255,.96);border:1px solid var(--line);border-radius:20px;box-shadow:0 8px 28px rgba(23,45,48,.16);backdrop-filter:blur(14px)}
+.bottom-nav a{display:flex;min-width:0;min-height:54px;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-radius:14px;color:var(--muted);text-decoration:none}
+.bottom-nav a span{font-size:1.2rem;line-height:1.15}
+.bottom-nav a small{font-size:.68rem;font-weight:750;white-space:nowrap}
+.bottom-nav a[aria-current="page"]{background:var(--surface-2);color:var(--accent)}
+.weekly-progress{display:grid;gap:10px;margin-top:14px}
+.week-progress-row{display:grid;grid-template-columns:74px minmax(0,1fr) 42px;gap:10px;align-items:center;font-size:.84rem}
+.week-progress-track{height:9px;background:var(--surface-2);border-radius:99px;overflow:hidden}
+.week-progress-track span{display:block;height:100%;background:var(--accent);border-radius:99px}
+.week-progress-row strong{text-align:right;font-variant-numeric:tabular-nums}
+#exerciseDock{bottom:calc(84px + env(safe-area-inset-bottom))}
+@media(max-width:500px){.bottom-nav{left:8px;right:8px;padding:6px}.bottom-nav a{min-height:50px}.bottom-nav a small{font-size:.64rem}#exerciseDock{bottom:calc(82px + env(safe-area-inset-bottom))}}
+@media(prefers-color-scheme:dark){.bottom-nav{background:rgba(25,39,47,.96);border-color:#40545f}.bottom-nav a{color:#b9c8ce}.bottom-nav a[aria-current="page"]{background:#29434a;color:#42c8bd}}
+html[data-theme="dark"] .bottom-nav{background:rgba(25,39,47,.96);border-color:#40545f}
+html[data-theme="dark"] .bottom-nav a{color:#b9c8ce}
+html[data-theme="dark"] .bottom-nav a[aria-current="page"]{background:#29434a;color:#42c8bd}
 </style>
 </head>
 <body><main>
@@ -348,10 +368,22 @@ button:focus-visible,select:focus-visible,a:focus-visible,input:focus-visible{ou
  <div id="freeHistory" class="free-history"></div>
 </section>
 
+<section class="panel progress-panel" id="progressPanel">
+ <div class="eyebrow">SUA EVOLUÇÃO</div><h2>Progresso</h2>
+ <p class="muted">Acompanhe os dias concluídos nas quatro semanas. Seus registros continuam salvos neste dispositivo.</p>
+ <div id="weeklyProgress" class="weekly-progress" aria-live="polite"></div>
+</section>
+
 <section class="panel"><div class="eyebrow">Entre as séries</div><h2>Timer de descanso</h2><p class="muted">Use entre as séries ou exercícios. O contador fica visível mesmo enquanto você navega nesta página.</p><div class="controls"><button id="enableNotifications">Ativar avisos no dispositivo</button><span id="notificationStatus" class="helper">Avisos desativados</span></div><div class="timer" id="clock">01:00</div><div class="controls"><button data-seconds="30">30 s</button><button data-seconds="60" class="active">60 s</button><button data-seconds="90">90 s</button><button id="timerToggle" class="primary">Iniciar</button><button id="timerReset">Zerar</button></div></section>
 <section class="panel"><h2>Regras simples</h2><ul class="muted"><li>Semana 1: 2 séries por exercício, leve e controlado (deixe 3–4 repetições “na reserva”).</li><li>Semana 2: 3 séries nos três primeiros exercícios; 2 nos demais.</li><li>Semanas 3–4: 3 séries; aumente repetições ou carga apenas mantendo a técnica.</li><li>Spinning contínuo: esforço 4–5/10, em ritmo que permita conversar.</li><li>Intervalado: 5 min leve, 4–6 ciclos de 1 min forte + 2 min leve, 5 min leve.</li><li>Interrompa se sentir dor aguda, tontura ou mal-estar. Descanso também faz parte do treino.</li></ul></section>
 <footer class="muted" style="text-align:center;padding:16px 16px 100px">Seu progresso fica salvo neste dispositivo. Para avisos fora do app, permita notificações e mantenha o navegador/PWA autorizado.</footer>
-</main><aside id="exerciseDock" class="timer-dock" aria-live="polite">
+</main><nav class="bottom-nav" aria-label="Navegação principal">
+ <a href="#plannerPanel" data-nav="hoje" aria-current="page"><span aria-hidden="true">⌂</span><small>Hoje</small></a>
+ <a href="#exerciseLibrary" data-nav="exercicios"><span aria-hidden="true">▦</span><small>Exercícios</small></a>
+ <a href="#freeTraining" data-nav="livre"><span aria-hidden="true">▶</span><small>Treino livre</small></a>
+ <a href="#progressPanel" data-nav="progresso"><span aria-hidden="true">▥</span><small>Progresso</small></a>
+</nav>
+<aside id="exerciseDock" class="timer-dock" aria-live="polite">
 <div class="topline"><div class="media-art">F</div><div class="media-info"><strong id="dockTitle">Exercício em andamento</strong><div class="muted" id="dockSubtitle">Treino Gio · contador</div></div><div class="timer" id="exerciseClock">00:45</div></div>
 <div class="media-track"><span id="exerciseTrack"></span></div>
 <div class="controls"><button data-work-seconds="30">30 s</button><button data-work-seconds="45" class="active">45 s</button><button data-work-seconds="60">60 s</button><button id="pauseExercise" class="primary">Ⅱ Pausar</button><span class="media-duration" id="exerciseDuration">00:45</span><button id="stopExercise">✕</button></div>
@@ -787,6 +819,43 @@ appThemeButton.onclick=()=>{
 if(appThemeMedia.addEventListener)appThemeMedia.addEventListener("change",()=>{if(appTheme==="system")applyAppTheme()});
 else if(appThemeMedia.addListener)appThemeMedia.addListener(()=>{if(appTheme==="system")applyAppTheme()});
 applyAppTheme();
+
+
+/* Navegação principal: navega por âncoras sem reiniciar timers ou perder estado. */
+function renderWeeklyProgress(){
+ const root=document.querySelector("#weeklyProgress");
+ if(!root)return;
+ root.innerHTML=Array.from({length:4},(_,index)=>{
+  const week=index+1;
+  const done=plan.filter((day,dayIndex)=>!!saved(week,dayIndex).finished).length;
+  const pct=Math.round(done/plan.length*100);
+  return '<div class="week-progress-row"><span>Semana '+week+'</span><div class="week-progress-track" role="progressbar" aria-label="Semana '+week+'" aria-valuemin="0" aria-valuemax="7" aria-valuenow="'+done+'"><span style="width:'+pct+'%"></span></div><strong>'+done+'/7</strong></div>';
+ }).join("");
+}
+const mainNav=[...document.querySelectorAll("[data-nav]")];
+function setActiveNav(id){
+ mainNav.forEach(link=>{
+  const active=link.getAttribute("href")==="#"+id;
+  if(active)link.setAttribute("aria-current","page");else link.removeAttribute("aria-current");
+ });
+}
+mainNav.forEach(link=>link.addEventListener("click",event=>{
+ const target=document.querySelector(link.getAttribute("href"));
+ if(!target)return;
+ event.preventDefault();
+ history.replaceState(null,"",link.getAttribute("href"));
+ target.scrollIntoView({behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"});
+ setActiveNav(target.id);
+ if(target.id==="progressPanel")renderWeeklyProgress();
+}));
+if("IntersectionObserver" in window){
+ const navObserver=new IntersectionObserver(entries=>{
+  const visible=entries.filter(entry=>entry.isIntersecting).sort((a,b)=>b.intersectionRatio-a.intersectionRatio)[0];
+  if(visible)setActiveNav(visible.target.id);
+ },{rootMargin:"-18% 0px -58% 0px",threshold:[0,.15,.35,.6]});
+ ["plannerPanel","exerciseLibrary","freeTraining","progressPanel"].forEach(id=>{const target=document.getElementById(id);if(target)navObserver.observe(target)});
+}
+renderWeeklyProgress();
 
 render();showClock();setInterval(renderSessionElapsed,1000);
 
