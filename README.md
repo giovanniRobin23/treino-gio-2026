@@ -7,7 +7,7 @@ Aplicativo instalável de treino em casa com **perfis locais parametrizáveis**:
 1. Na primeira abertura, crie seu perfil: nome, grade inicial (ex.: qua/sex/sáb de manhã), nível e horário-alvo.
 2. Para outra pessoa usar no mesmo aparelho, toque em **+ Perfil** e crie o perfil dela. Troque de perfil no seletor "Quem vai treinar?".
 3. Em **⚙ Configurar**, ajuste por perfil: dias e qual treino em cada dia (Força A/B/C, spinning contínuo/intervalado, recuperação, descanso), horário-alvo, duração alvo, descanso entre séries, nível, equipamentos (halteres, bike ou só peso corporal), restrições (sem impacto, sem chão) e os ciclos do spinning intervalado.
-4. A abertura mostra o **próximo treino** do perfil ativo. Marque cada série nos círculos; o descanso começa sozinho (configurável) e avisa com som e vibração.
+4. A abertura mostra o **próximo treino** do perfil ativo. Marque cada série nos círculos; o descanso começa sozinho (configurável) e avisa com som e vibração. Com vários timers rodando, alterne entre eles nas abas do dock ou pelos controles de faixa da notificação de mídia.
 5. Para usar em outro celular, **⚙ Configurar → Exportar perfil (JSON)** e importe no outro aparelho. Isso também serve de backup: os dados ficam só no navegador do aparelho.
 
 ## Recursos
@@ -16,7 +16,8 @@ Aplicativo instalável de treino em casa com **perfis locais parametrizáveis**:
 - Modelos de treino desacoplados dos dias da semana; abertura no próximo treino do perfil.
 - Ciclo de 4 semanas a partir do início de cada perfil: adaptação, volume, progressão e semana leve (deload). Nível intermediário adiciona 1 série.
 - Marcação por série com alvos grandes, registro opcional de repetições/carga e "última vez" por exercício.
-- Timer único coerente: cronômetro da sessão pausável, descanso automático entre séries, timer de exercício por tempo e modo spinning intervalado com fases e avisos sonoros de troca.
+- **Timers paralelos alternáveis:** cronômetro da sessão, descanso, exercício por tempo e spinning podem rodar ao mesmo tempo; o dock mostra abas com o tempo de cada um (▶ rodando / Ⅱ pausado) e tocar numa aba alterna o foco sem parar os outros. Dá para minimizar o dock para uma pílula flutuante.
+- **Timer nas notificações, como música:** no Android/Chrome, com um timer ativo o FitCasa aparece na cortina de notificações e na tela bloqueada como um player (Media Session): título com o tempo restante, perfil + treino, e controles de pausar/continuar, parar, ±15 s e faixa anterior/próxima para alternar entre timers. Pode desligar em **⚙ Configurar → Mostrar timer nas notificações**. Em navegadores sem suporte (ex.: iOS Safari), o app funciona igual, só sem esse controle.
 - Avisos com som (beep), vibração e notificação; tela mantida acordada durante o treino (Wake Lock, quando suportado).
 - Concluir treino incompleto pede confirmação; dá para desfazer a conclusão e apagar itens do histórico.
 - Biblioteca de exercícios com filtros, mapas musculares e técnica com busca curada (abre sem perder o estado do treino).

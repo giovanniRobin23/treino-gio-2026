@@ -141,7 +141,7 @@ legend{font-weight:800;padding:0 6px}
 .stat-chip{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 14px;min-width:110px}
 .stat-chip strong{display:block;font-size:1.3rem}
 .stat-chip span{font-size:.72rem;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.08em}
-/* Dock de timer único */
+/* Dock de timers (alternável) */
 .timer-dock{position:fixed;z-index:30;left:12px;right:12px;bottom:calc(92px + env(safe-area-inset-bottom));max-width:700px;margin:auto;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:20px;padding:12px 14px;box-shadow:0 10px 35px rgba(23,45,48,.22);display:none}
 .timer-dock.show{display:block}
 .timer-dock .topline{display:grid;grid-template-columns:42px minmax(0,1fr) auto;align-items:center;gap:11px}
@@ -154,6 +154,19 @@ legend{font-weight:800;padding:0 6px}
 .timer-dock .media-track span{display:block;height:100%;width:0;background:var(--accent)}
 .timer-dock .controls{justify-content:space-between;gap:6px}
 .timer-dock .controls button{font-size:.82rem;padding:7px 12px;border-radius:999px;min-height:44px}
+.timer-dock .controls button:disabled{opacity:.45}
+.dock-tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:10px;scrollbar-width:none}
+.dock-tabs::-webkit-scrollbar{display:none}
+.dock-tab{flex:none;display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:7px 13px;border-radius:999px;font-size:.8rem;font-weight:700;background:var(--surface);color:var(--muted);border:1px solid var(--line);white-space:nowrap}
+.dock-tab .tab-time{font-variant-numeric:tabular-nums;font-weight:900;color:var(--ink)}
+.dock-tab .tab-state{font-size:.68rem}
+.dock-tab.focused{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.dock-tab.focused .tab-time{color:var(--accent-ink)}
+.dock-tab.paused{opacity:.75}
+.dock-hide{flex:none;width:44px;height:44px;padding:0;border-radius:50%;font-size:1rem}
+.dock-mini{position:fixed;z-index:30;right:12px;bottom:calc(92px + env(safe-area-inset-bottom));display:none;align-items:center;gap:8px;min-height:48px;padding:9px 16px;border-radius:999px;background:var(--accent);color:var(--accent-ink);border:1px solid var(--accent);font-weight:800;font-size:.85rem;box-shadow:0 10px 28px rgba(23,45,48,.25)}
+.dock-mini.show{display:inline-flex}
+.dock-mini .tab-time{font-variant-numeric:tabular-nums}
 /* Navegação inferior */
 .bottom-nav{position:fixed;z-index:20;left:10px;right:10px;bottom:calc(8px + env(safe-area-inset-bottom));max-width:640px;margin:auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;padding:7px;background:var(--panel);border:1px solid var(--line);border-radius:20px;box-shadow:0 8px 28px rgba(23,45,48,.16)}
 .bottom-nav a{display:flex;min-width:0;min-height:54px;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-radius:14px;color:var(--muted);text-decoration:none}
@@ -284,6 +297,8 @@ legend{font-weight:800;padding:0 6px}
   <label>Início do ciclo de 4 semanas<input type="date" id="cfgStart"></label>
  </div>
  <label class="check-row"><input type="checkbox" id="cfgAutoRest"> Iniciar descanso automaticamente ao completar uma série</label>
+ <label class="check-row"><input type="checkbox" id="cfgMediaNotify"> Mostrar timer nas notificações (como música tocando)</label>
+ <p class="helper" style="margin-top:-4px">No Android/Chrome, o timer aparece na cortina de notificações e na tela bloqueada, com pausar/continuar e ±15 s — igual a um player de música. Requer os avisos ativados.</p>
  <fieldset><legend>Equipamentos disponíveis</legend>
   <label class="check-row"><input type="checkbox" id="cfgEquipHalteres"> Halteres</label>
   <label class="check-row"><input type="checkbox" id="cfgEquipBike"> Bicicleta / spinning</label>
@@ -423,17 +438,20 @@ legend{font-weight:800;padding:0 6px}
 </nav>
 
 <aside id="exerciseDock" class="timer-dock" aria-live="polite">
+ <div class="dock-tabs" id="dockTabs" role="tablist" aria-label="Timers ativos — toque para alternar"></div>
  <div class="topline"><div class="media-art">F</div>
   <div class="media-info"><strong id="dockTitle">Timer</strong><div id="dockSubtitle">FitCasa</div></div>
-  <div class="timer" id="dockClock">00:00</div></div>
+  <div class="timer" id="dockClock">00:00</div>
+  <button id="dockHide" class="dock-hide" type="button" aria-label="Minimizar timers (continuam rodando)">⌄</button></div>
  <div class="media-track"><span id="dockTrack"></span></div>
  <div class="controls">
   <button id="dockMinus" type="button">−15 s</button>
   <button id="dockPlus" type="button">+15 s</button>
   <button id="dockPause" class="primary" type="button">Ⅱ Pausar</button>
-  <button id="dockStop" type="button">✕ Fechar</button>
+  <button id="dockStop" type="button">✕ Encerrar</button>
  </div>
 </aside>
+<button id="dockMini" class="dock-mini" type="button" aria-label="Mostrar timers"></button>
 
 <dialog id="profileDialog" class="choice-dialog" aria-labelledby="profileDialogTitle">
  <form method="dialog" id="profileForm">
@@ -544,7 +562,7 @@ const todayDayIndex=()=> (new Date().getDay()+6)%7; /* 0=segunda */
 function defaultProfile(name,presetKey,level,time){
  const preset=PRESETS[presetKey]||PRESETS["qua-sex-sab"];
  return {id:uid(),name:name||"Você",createdAt:Date.now(),startDate:todayISO(),
-  level:level||"iniciante",targetTime:time||preset.time,durationTarget:40,restSeconds:60,autoRest:true,
+  level:level||"iniciante",targetTime:time||preset.time,durationTarget:40,restSeconds:60,autoRest:true,mediaNotify:true,
   equipment:{halteres:true,bike:true,corporal:false},
   restrictions:{semImpacto:false,semChao:false},
   schedule:{...preset.schedule},
@@ -655,6 +673,7 @@ async function enableNotifications(){
  try{await Notification.requestPermission()}catch(e){}
  refreshNotificationStatus();
  if(Notification.permission==="granted")showSystemNotification("Avisos ativados","Você será avisado quando um timer terminar.","fitcasa-avisos");
+ syncMediaSession(true);
 }
 let wakeLock=null;
 async function requestWakeLock(){
@@ -662,54 +681,201 @@ async function requestWakeLock(){
 }
 function releaseWakeLock(){try{if(wakeLock)wakeLock.release()}catch(e){}wakeLock=null}
 document.addEventListener("visibilitychange",()=>{
- if(document.visibilityState==="visible"&&(dock.running||sessionRunning()))requestWakeLock();
+ if(document.visibilityState==="visible"&&(anyTimerRunning()||sessionRunning()))requestWakeLock();
 });
-/* ============ Timer único (dock) ============ */
-const dock={mode:null,title:"",subtitle:"",total:0,remaining:0,endAt:0,running:false,paused:false,ticker:null,onDone:null,phaseLabel:""};
-function dockRender(){
- $("#dockTitle").textContent=dock.title||"Timer";
- $("#dockSubtitle").textContent=dock.subtitle||"FitCasa";
- $("#dockClock").textContent=formatTime(dock.remaining);
- $("#dockTrack").style.width=(dock.total?Math.max(0,Math.min(100,(1-dock.remaining/dock.total)*100)):0)+"%";
- $("#dockPause").textContent=dock.paused?"▶ Continuar":"Ⅱ Pausar";
- if(dock.mode==="rest")$("#clock").textContent=formatTime(dock.remaining);
+/* ============ Timers paralelos (dock alternável) ============
+   Cada timer regressivo vive num "slot" (rest, work, spinning, recuperacao):
+   iniciar um novo no mesmo slot substitui o anterior daquele slot, mas os
+   outros slots continuam rodando. O cronômetro da sessão é um timer virtual
+   (slot "session", contando para cima) sincronizado com a sessão do plano.
+   O dock mostra abas para alternar o foco sem parar nenhum timer. */
+const timers=new Map(); /* id -> timer regressivo */
+let focusedTimerId=null;
+let dockMinimized=false;
+let globalTicker=null;
+const TIMER_SHORT={session:"Treino",rest:"Descanso",work:"Exercício",spinning:"Spinning",recuperacao:"Recuperação"};
+function sessionTimerActive(){
+ const s=getSession(false);
+ return !!(s&&(s.startedAt||s.pausedAt)&&!s.finished);
 }
-function dockStop(hide){
- if(dock.ticker)clearInterval(dock.ticker);
- dock.ticker=null;dock.running=false;dock.paused=false;dock.mode=null;dock.onDone=null;
- if(hide!==false)$("#exerciseDock").classList.remove("show");
+function sessionTimerPaused(){const s=getSession(false);return !!(s&&s.pausedAt&&!s.finished)}
+function activeTimerIds(){
+ const ids=[];
+ if(sessionTimerActive())ids.push("session");
+ for(const id of timers.keys())ids.push(id);
+ return ids;
+}
+function anyTimerRunning(){
+ if(sessionRunning())return true;
+ for(const t of timers.values())if(!t.paused)return true;
+ return false;
+}
+function timerRemaining(t){
+ if(t.paused)return t.remaining;
+ return Math.max(0,Math.round((t.endAt-Date.now())/1000));
+}
+function timerDisplay(id){
+ if(id==="session"){
+  const s=getSession(false);
+  return {id,title:"Cronômetro do treino",subtitle:templateFor(selectedDay).title,
+   short:TIMER_SHORT.session,time:sessionElapsed(s),paused:sessionTimerPaused(),countdown:false,total:0};
+ }
+ const t=timers.get(id);if(!t)return null;
+ return {id,title:t.title,subtitle:t.subtitle,short:t.short||TIMER_SHORT[id]||t.title,
+  time:timerRemaining(t),paused:t.paused,countdown:true,total:t.total};
+}
+function ensureTicker(){
+ if(globalTicker)return;
+ globalTicker=setInterval(tickTimers,250);
+}
+function tickTimers(){
+ const now=Date.now();
+ for(const [id,t] of [...timers]){
+  if(t.paused)continue;
+  t.remaining=Math.max(0,Math.round((t.endAt-now)/1000));
+  if(t.remaining<=0)expireTimer(id);
+ }
+ renderDock();
+ renderElapsed();
+ syncMediaSession();
+ if(!timers.size&&!sessionTimerActive()){
+  clearInterval(globalTicker);globalTicker=null;
+ }
+}
+function expireTimer(id){
+ const t=timers.get(id);if(!t)return;
+ timers.delete(id);
+ beep(t.beeps||2);
+ showSystemNotification(t.title+" — tempo concluído",
+  t.doneBody||"Quando estiver pronto, continue no seu ritmo.","fitcasa-"+id);
+ if(focusedTimerId===id)focusedTimerId=null;
+ if(t.onDone)t.onDone();
+ /* Se o onDone não iniciou outro timer, foca o próximo ativo */
+ if(!focusedTimerId||!activeTimerIds().includes(focusedTimerId)){
+  const ids=activeTimerIds();
+  focusedTimerId=ids.length?ids[ids.length-1]:null;
+ }
+ syncRestPanel();releaseWakeLockIfIdle();renderDock();syncMediaSession(true);
 }
 function dockStart(opts){
- dockStop(false);
- dock.mode=opts.mode;dock.title=opts.title;dock.subtitle=opts.subtitle||"FitCasa";
- dock.total=opts.seconds;dock.remaining=opts.seconds;dock.onDone=opts.onDone||null;
- dock.running=true;dock.paused=false;dock.endAt=Date.now()+opts.seconds*1000;
- $("#exerciseDock").classList.add("show");
- requestWakeLock();dockRender();
- dock.ticker=setInterval(()=>{
-  if(dock.paused)return;
-  dock.remaining=Math.max(0,Math.round((dock.endAt-Date.now())/1000));
-  dockRender();
-  if(dock.remaining<=0){
-   const done=dock.onDone,title=dock.title;
-   dockStop(false);dock.remaining=0;dockRender();
-   beep(opts.beeps||2);
-   showSystemNotification(title+" — tempo concluído",opts.doneBody||"Quando estiver pronto, continue no seu ritmo.","fitcasa-"+(opts.mode||"timer"));
-   if(done)done();
-  }
- },250);
+ const id=opts.mode||"work";
+ timers.set(id,{id,mode:id,title:opts.title,subtitle:opts.subtitle||"FitCasa",
+  short:opts.short||TIMER_SHORT[id]||opts.title,
+  total:opts.seconds,remaining:opts.seconds,endAt:Date.now()+opts.seconds*1000,
+  paused:false,beeps:opts.beeps||2,doneBody:opts.doneBody||null,onDone:opts.onDone||null});
+ focusedTimerId=id;dockMinimized=false;
+ ensureTicker();requestWakeLock();
+ renderDock();syncMediaSession(true);
 }
-$("#dockPause").onclick=()=>{
- if(!dock.running&&dock.remaining>0&&dock.mode){/* retomar após fim não se aplica */}
- if(!dock.mode)return;
- if(dock.paused){dock.paused=false;dock.endAt=Date.now()+dock.remaining*1000}
- else{dock.paused=true;dock.remaining=Math.max(0,Math.round((dock.endAt-Date.now())/1000))}
- dockRender();
-};
-$("#dockStop").onclick=()=>{dockStop(true);if(dock.mode==="rest")syncRestPanel();releaseWakeLockIfIdle()};
-$("#dockPlus").onclick=()=>{if(!dock.mode)return;dock.remaining+=15;dock.total+=15;dock.endAt+=15000;dockRender()};
-$("#dockMinus").onclick=()=>{if(!dock.mode)return;dock.remaining=Math.max(1,dock.remaining-15);dock.endAt=Date.now()+dock.remaining*1000;dockRender()};
-function releaseWakeLockIfIdle(){if(!dock.running&&!sessionRunning())releaseWakeLock()}
+function stopTimer(id){
+ if(id==="session")return; /* sessão se pausa, não se encerra pelo dock */
+ if(!timers.has(id))return;
+ timers.delete(id);
+ if(focusedTimerId===id){
+  const ids=activeTimerIds();
+  focusedTimerId=ids.length?ids[ids.length-1]:null;
+ }
+ syncRestPanel();releaseWakeLockIfIdle();renderDock();syncMediaSession(true);
+}
+function stopAllTimers(clearFocus){
+ timers.clear();
+ if(clearFocus){
+  /* Troca de perfil: nenhum timer do perfil anterior sobrevive, nem a mídia */
+  focusedTimerId=null;dockMinimized=false;
+  if(mediaAudio&&!mediaAudio.paused)try{mediaAudio.pause()}catch(e){}
+  if("mediaSession" in navigator){
+   try{navigator.mediaSession.metadata=null;navigator.mediaSession.playbackState="none"}catch(e){}
+  }
+  lastMediaText="";
+ }else if(focusedTimerId&&focusedTimerId!=="session"){
+  focusedTimerId=sessionTimerActive()?"session":null;
+ }
+ syncRestPanel();releaseWakeLockIfIdle();renderDock();
+ if(!clearFocus)syncMediaSession(true);
+}
+/* Compat: encerra o timer regressivo em foco (ou o indicado) */
+function dockStop(hide){
+ if(focusedTimerId&&focusedTimerId!=="session")stopTimer(focusedTimerId);
+ if(hide&&!activeTimerIds().length)$("#exerciseDock").classList.remove("show");
+ renderDock();
+}
+function focusTimer(id){
+ if(!activeTimerIds().includes(id))return;
+ focusedTimerId=id;dockMinimized=false;
+ renderDock();syncMediaSession(true);
+}
+function cycleFocus(dir){
+ const ids=activeTimerIds();if(ids.length<2)return;
+ const i=ids.indexOf(focusedTimerId);
+ focusTimer(ids[(i+dir+ids.length)%ids.length]);
+}
+function toggleTimerPause(id){
+ if(id==="session"){
+  const s=getSession(true);if(s.finished)return;
+  if(s.startedAt&&!s.pausedAt){s.accumulated=sessionElapsed(s);s.pausedAt=Date.now();s.startedAt=null}
+  else if(s.pausedAt){s.startedAt=Date.now();s.pausedAt=null;requestWakeLock()}
+  else{s.startedAt=Date.now();requestWakeLock()}
+  saveStore();renderSession();
+ }else{
+  const t=timers.get(id);if(!t)return;
+  if(t.paused){t.paused=false;t.endAt=Date.now()+t.remaining*1000;requestWakeLock()}
+  else{t.paused=true;t.remaining=timerRemaining(t)}
+  if(id==="rest")syncRestPanel();
+ }
+ ensureTicker();releaseWakeLockIfIdle();renderDock();syncMediaSession(true);
+}
+function adjustTimer(id,delta){
+ const t=timers.get(id);if(!t)return; /* cronômetro da sessão não ajusta */
+ t.remaining=Math.max(1,timerRemaining(t)+delta);
+ if(delta>0)t.total+=delta;
+ t.endAt=Date.now()+t.remaining*1000;
+ if(id==="rest")syncRestPanel();
+ renderDock();syncMediaSession(true);
+}
+function renderDock(){
+ const ids=activeTimerIds();
+ const dockEl=$("#exerciseDock"),mini=$("#dockMini");
+ if(!ids.length){
+  dockEl.classList.remove("show");mini.classList.remove("show");
+  focusedTimerId=null;return;
+ }
+ if(!focusedTimerId||!ids.includes(focusedTimerId))focusedTimerId=ids[ids.length-1];
+ const focus=timerDisplay(focusedTimerId);
+ /* Abas de alternância */
+ $("#dockTabs").innerHTML=ids.map(id=>{
+  const d=timerDisplay(id);
+  return '<button type="button" role="tab" class="dock-tab'+(id===focusedTimerId?" focused":"")+(d.paused?" paused":"")+
+   '" data-dock-tab="'+id+'" aria-selected="'+(id===focusedTimerId)+'" aria-label="Timer '+esc(d.short)+", "+formatTime(d.time)+(d.paused?", pausado":", rodando")+'">'+
+   '<span class="tab-state" aria-hidden="true">'+(d.paused?"Ⅱ":"▶")+"</span>"+esc(d.short)+
+   ' <span class="tab-time">'+formatTime(d.time)+"</span></button>";
+ }).join("");
+ $$("[data-dock-tab]").forEach(b=>b.onclick=()=>focusTimer(b.dataset.dockTab));
+ $("#dockTitle").textContent=focus.title;
+ $("#dockSubtitle").textContent=focus.subtitle+(focus.paused?" · pausado":"");
+ $("#dockClock").textContent=formatTime(focus.time);
+ $("#dockTrack").style.width=(focus.countdown&&focus.total
+  ?Math.max(0,Math.min(100,(1-focus.time/focus.total)*100)):0)+"%";
+ $("#dockPause").textContent=focus.paused?"▶ Continuar":"Ⅱ Pausar";
+ $("#dockMinus").disabled=!focus.countdown;
+ $("#dockPlus").disabled=!focus.countdown;
+ $("#dockStop").disabled=!focus.countdown;
+ $("#dockStop").title=focus.countdown?"Encerrar este timer":"O cronômetro do treino se pausa, não se encerra aqui";
+ const rest=timers.get("rest");
+ if(rest)$("#clock").textContent=formatTime(timerRemaining(rest));
+ dockEl.classList.toggle("show",!dockMinimized);
+ mini.classList.toggle("show",dockMinimized);
+ if(dockMinimized){
+  mini.innerHTML="⏱ "+esc(focus.short)+' <span class="tab-time">'+formatTime(focus.time)+"</span>"+
+   (ids.length>1?" · +"+(ids.length-1):"");
+ }
+}
+$("#dockPause").onclick=()=>{if(focusedTimerId)toggleTimerPause(focusedTimerId)};
+$("#dockStop").onclick=()=>{if(focusedTimerId)stopTimer(focusedTimerId)};
+$("#dockPlus").onclick=()=>{if(focusedTimerId)adjustTimer(focusedTimerId,15)};
+$("#dockMinus").onclick=()=>{if(focusedTimerId)adjustTimer(focusedTimerId,-15)};
+$("#dockHide").onclick=()=>{dockMinimized=true;renderDock()};
+$("#dockMini").onclick=()=>{dockMinimized=false;renderDock()};
+function releaseWakeLockIfIdle(){if(!anyTimerRunning())releaseWakeLock()}
 function startRestTimer(seconds,label){
  const p=profile();const secs=seconds||(p?p.restSeconds:60);
  syncRestButtons(secs);
@@ -720,22 +886,147 @@ function startRestTimer(seconds,label){
 }
 function syncRestButtons(secs){$$("[data-seconds]").forEach(b=>b.classList.toggle("active",+b.dataset.seconds===secs))}
 function syncRestPanel(){
- const running=dock.mode==="rest"&&dock.running;
- $("#timerToggle").textContent=running?(dock.paused?"Continuar":"Pausar"):"Iniciar";
- if(!running){const p=profile();$("#clock").textContent=formatTime(p?p.restSeconds:60)}
+ const rest=timers.get("rest");
+ $("#timerToggle").textContent=rest?(rest.paused?"Continuar":"Pausar"):"Iniciar";
+ if(!rest){const p=profile();$("#clock").textContent=formatTime(p?p.restSeconds:60)}
 }
 $$("[data-seconds]").forEach(b=>b.onclick=()=>{
  const secs=+b.dataset.seconds;syncRestButtons(secs);
  const p=profile();if(p){p.restSeconds=secs;saveStore()}
- if(dock.mode==="rest"&&dock.running)startRestTimer(secs);
+ if(timers.has("rest"))startRestTimer(secs);
  else $("#clock").textContent=formatTime(secs);
 });
 $("#timerToggle").onclick=()=>{
- if(dock.mode==="rest"&&dock.running)$("#dockPause").click();
+ if(timers.has("rest"))toggleTimerPause("rest");
  else startRestTimer();
  syncRestPanel();
 };
-$("#timerReset").onclick=()=>{if(dock.mode==="rest")dockStop(true);syncRestPanel();releaseWakeLockIfIdle()};
+$("#timerReset").onclick=()=>{stopTimer("rest");syncRestPanel();releaseWakeLockIfIdle()};
+/* ============ Notificação estilo música (Media Session) ============
+   Com um timer ativo, o FitCasa se apresenta como um player: título com o
+   tempo do timer em foco, artista com perfil + treino, e controles
+   play/pause, parar, ±15 s e faixa anterior/próxima (alterna timers).
+   Para a notificação de mídia existir no Android/Chrome é preciso áudio
+   tocando: usamos um loop praticamente inaudível só enquanto há timer
+   rodando e a preferência do perfil está ligada. Sem suporte (ex.: iOS
+   Safari), tudo degrada em silêncio e o app funciona igual. */
+let mediaAudio=null,mediaAudioUrl=null,mediaHandlersSet=false,lastMediaText="",lastMediaSync=0;
+function mediaNotifyEnabled(){
+ const p=profile();
+ return !p||p.mediaNotify!==false;
+}
+function makeSilentAudio(){
+ if(mediaAudio)return mediaAudio;
+ try{
+  const rate=8000,seconds=1,n=rate*seconds;
+  const buf=new ArrayBuffer(44+n*2),view=new DataView(buf);
+  const writeStr=(off,str)=>{for(let i=0;i<str.length;i++)view.setUint8(off+i,str.charCodeAt(i))};
+  writeStr(0,"RIFF");view.setUint32(4,36+n*2,true);writeStr(8,"WAVEfmt ");
+  view.setUint32(16,16,true);view.setUint16(20,1,true);view.setUint16(22,1,true);
+  view.setUint32(24,rate,true);view.setUint32(28,rate*2,true);
+  view.setUint16(32,2,true);view.setUint16(34,16,true);
+  writeStr(36,"data");view.setUint32(40,n*2,true);
+  for(let i=0;i<n;i++)view.setInt16(44+i*2,Math.round(Math.sin(i/rate*2*Math.PI*220)*8),true);
+  mediaAudioUrl=URL.createObjectURL(new Blob([buf],{type:"audio/wav"}));
+  mediaAudio=new Audio(mediaAudioUrl);
+  mediaAudio.loop=true;mediaAudio.volume=0.02;
+  mediaAudio.setAttribute("playsinline","");
+ }catch(e){mediaAudio=null}
+ return mediaAudio;
+}
+let mediaArtworkCache=null;
+function mediaArtwork(){
+ if(mediaArtworkCache)return mediaArtworkCache;
+ const fallback=[{src:"./fitcasa-icon.svg",sizes:"any",type:"image/svg+xml"}];
+ try{
+  /* PNG gerado em runtime (canvas): artwork de mídia prefere PNG,
+     e assim não precisamos de arquivo binário no repositório. */
+  const c=document.createElement("canvas");c.width=512;c.height=512;
+  const x=c.getContext("2d");if(!x)throw new Error("sem canvas");
+  x.fillStyle="#f4f7f6";
+  x.beginPath();x.roundRect(0,0,512,512,112);x.fill();
+  x.strokeStyle="#263746";x.lineWidth=25;x.lineCap="round";x.lineJoin="round";
+  x.beginPath();x.moveTo(112,231);x.lineTo(236,103);x.quadraticCurveTo(256,84,276,103);x.lineTo(400,231);x.stroke();
+  x.lineWidth=24;
+  x.beginPath();x.moveTo(145,202);x.lineTo(145,317);x.quadraticCurveTo(145,341,169,341);
+  x.lineTo(343,341);x.quadraticCurveTo(367,341,367,317);x.lineTo(367,202);x.stroke();
+  x.fillStyle="#263746";x.beginPath();x.arc(256,184,24,0,7);x.fill();
+  x.strokeStyle="#08a6a3";x.lineWidth=27;
+  x.beginPath();x.moveTo(164,260);x.quadraticCurveTo(219,212,275,247);x.quadraticCurveTo(319,274,362,218);x.stroke();
+  x.lineWidth=24;
+  x.beginPath();x.moveTo(171,291);x.quadraticCurveTo(163,346,187,358);
+  x.quadraticCurveTo(213,369,239,322);x.quadraticCurveTo(265,278,304,292);x.stroke();
+  const url=c.toDataURL("image/png");
+  mediaArtworkCache=[{src:url,sizes:"512x512",type:"image/png"},...fallback];
+ }catch(e){mediaArtworkCache=fallback}
+ return mediaArtworkCache;
+}
+function mediaTitleFor(focus){
+ if(focus.id==="session")return "Treino · "+formatTime(focus.time)+(focus.paused?" (pausado)":"");
+ return focus.title+" · "+formatTime(focus.time)+" restantes"+(focus.paused?" (pausado)":"");
+}
+function syncMediaSession(force){
+ const supported="mediaSession" in navigator;
+ const ids=activeTimerIds();
+ const active=ids.length>0&&mediaNotifyEnabled();
+ if(!active){
+  if(mediaAudio&&!mediaAudio.paused)try{mediaAudio.pause()}catch(e){}
+  if(supported&&lastMediaText){
+   try{navigator.mediaSession.metadata=null;navigator.mediaSession.playbackState="none"}catch(e){}
+   lastMediaText="";
+  }
+  return;
+ }
+ if(!supported)return; /* sem Media Session, sem áudio silencioso à toa */
+ if(!focusedTimerId||!ids.includes(focusedTimerId))focusedTimerId=ids[ids.length-1];
+ const focus=timerDisplay(focusedTimerId);
+ const now=Date.now();
+ const title=mediaTitleFor(focus);
+ if(!force&&title===lastMediaText)return;
+ if(!force&&now-lastMediaSync<900)return;
+ lastMediaSync=now;lastMediaText=title;
+ /* Áudio silencioso: toca enquanto algo está rodando; pausa se tudo pausado */
+ const audio=makeSilentAudio();
+ if(audio){
+  if(anyTimerRunning()){if(audio.paused){const pr=audio.play();if(pr&&pr.catch)pr.catch(()=>{})}}
+  else if(!audio.paused)try{audio.pause()}catch(e){}
+ }
+ const p=profile();
+ const artist="FitCasa"+(p?" · "+p.name:"")+" · "+templateFor(selectedDay).title;
+ try{
+  navigator.mediaSession.metadata=new MediaMetadata({
+   title,artist,album:"FitCasa — Treino em casa",
+   artwork:mediaArtwork()});
+  navigator.mediaSession.playbackState=focus.paused?"paused":"playing";
+  if(focus.countdown&&focus.total&&navigator.mediaSession.setPositionState){
+   navigator.mediaSession.setPositionState({
+    duration:focus.total,
+    position:Math.max(0,Math.min(focus.total,focus.total-focus.time)),
+    playbackRate:focus.paused?0:1});
+  }
+ }catch(e){}
+ if(!mediaHandlersSet){
+  mediaHandlersSet=true;
+  const set=(action,handler)=>{try{navigator.mediaSession.setActionHandler(action,handler)}catch(e){}};
+  set("play",()=>{const d=focusedTimerId&&timerDisplay(focusedTimerId);
+   if(d&&d.paused)toggleTimerPause(focusedTimerId);syncMediaSession(true)});
+  set("pause",()=>{const d=focusedTimerId&&timerDisplay(focusedTimerId);
+   if(d&&!d.paused)toggleTimerPause(focusedTimerId);syncMediaSession(true)});
+  /* Parar: encerra o timer regressivo em foco; se o foco é o cronômetro
+     do treino, pausa a sessão (não apaga o treino). */
+  set("stop",()=>{if(!focusedTimerId)return;
+   if(focusedTimerId==="session"){if(!sessionTimerPaused())toggleTimerPause("session")}
+   else stopTimer(focusedTimerId);
+   syncMediaSession(true)});
+  set("seekbackward",()=>{if(focusedTimerId)adjustTimer(focusedTimerId,-15)});
+  set("seekforward",()=>{if(focusedTimerId)adjustTimer(focusedTimerId,15)});
+  set("previoustrack",()=>cycleFocus(-1));
+  set("nexttrack",()=>cycleFocus(1));
+ }
+}
+window.FitCasaTimers={ids:activeTimerIds,focused:()=>focusedTimerId,focus:focusTimer,
+ togglePause:toggleTimerPause,adjust:adjustTimer,stop:stopTimer,display:timerDisplay,
+ syncMedia:()=>syncMediaSession(true)};
 /* ============ Sessão do plano ============ */
 let selectedWeek=1,selectedDay=todayDayIndex();
 function sessionKey(){return selectedWeek+"-"+selectedDay}
@@ -881,11 +1172,14 @@ function runSpinningPhase(){
   doneBody:"Troca de ritmo: "+(spinningPhases[spinningIndex+1]?spinningPhases[spinningIndex+1].label:"fim"),
   onDone:()=>{spinningIndex++;runSpinningPhase()}});
 }
-function stopSpinning(){spinningActive=false;if(dock.mode==="spinning")dockStop(true);releaseWakeLockIfIdle()}
+function stopSpinning(){spinningActive=false;stopTimer("spinning");releaseWakeLockIfIdle()}
 function ensureSessionStarted(){
  const s=getSession(true);
  if(!s.startedAt&&!s.finished){s.startedAt=Date.now();s.pausedAt=null;saveStore()}
  requestWakeLock();
+ ensureTicker();
+ if(!focusedTimerId)focusedTimerId="session";
+ renderDock();syncMediaSession(true);
 }
 function renderSession(){
  const p=profile(),tpl=templateFor(selectedDay),s=getSession(false);
@@ -957,7 +1251,7 @@ function renderSession(){
  });
  $$("[data-timed]").forEach(b=>b.onclick=()=>{
   const ex=EX[tpl.items[+b.dataset.timed]];ensureSessionStarted();
-  dockStart({mode:"work",title:ex.name,subtitle:"Exercício por tempo",seconds:ex.timed,beeps:2,
+  dockStart({mode:"work",title:ex.name,short:ex.name,subtitle:"Exercício por tempo",seconds:ex.timed,beeps:2,
    doneBody:ex.name+" concluído. Hora de descansar.",
    onDone:()=>{if(profile().autoRest)startRestTimer(profile().restSeconds,"Após "+ex.name);else releaseWakeLockIfIdle()}});
  });
@@ -982,6 +1276,8 @@ $("#startSession").onclick=()=>{
  else if(!s.pausedAt){s.accumulated=sessionElapsed(s);s.pausedAt=Date.now();s.startedAt=null;releaseWakeLockIfIdle()}
  else{s.startedAt=Date.now();s.pausedAt=null;requestWakeLock()}
  saveStore();renderSession();
+ ensureTicker();focusedTimerId="session";dockMinimized=false;
+ renderDock();syncMediaSession(true);
 };
 $("#finish").onclick=()=>{
  const p=profile(),tpl=templateFor(selectedDay),s=getSession(true),data=pdata();
@@ -1001,14 +1297,14 @@ $("#finish").onclick=()=>{
  s.historyId=hid;
  data.history.unshift({id:hid,type:"plano",week:selectedWeek,day:selectedDay,templateId:p.schedule[selectedDay],
   completedAt:new Date(now).toISOString(),durationSeconds:s.durationSeconds});
- saveStore();stopSpinning();releaseWakeLock();
+ saveStore();stopSpinning();releaseWakeLock();renderDock();syncMediaSession(true);
  render();$("#shareStatus").textContent="Boa, "+p.name+"! Treino registrado no histórico. Resumo pronto para compartilhar.";
 };
 $("#undoFinish").onclick=()=>{
  const s=getSession(true),data=pdata();
  if(s.historyId)data.history=data.history.filter(h=>h.id!==s.historyId);
  s.finished=false;s.completedAt=null;s.durationSeconds=null;s.historyId=null;
- saveStore();render();
+ saveStore();render();renderDock();syncMediaSession(true);
  $("#shareStatus").textContent="Conclusão desfeita. O treino voltou a ficar em aberto.";
 };
 $("#reset").onclick=()=>{
@@ -1016,7 +1312,7 @@ $("#reset").onclick=()=>{
  const data=pdata(),s=getSession(false);
  if(s.historyId)data.history=data.history.filter(h=>h.id!==s.historyId);
  delete data.sessions[sessionKey()];
- saveStore();render();
+ saveStore();render();renderDock();syncMediaSession(true);
 };
 function openTechnique(name){
  const ex=EX[name];if(!ex)return;
@@ -1041,6 +1337,7 @@ function fillConfig(){
  $("#cfgTime").value=p.targetTime||"07:00";$("#cfgDuration").value=String(p.durationTarget);
  $("#cfgRest").value=String(p.restSeconds);$("#cfgStart").value=p.startDate||todayISO();
  $("#cfgAutoRest").checked=!!p.autoRest;
+ $("#cfgMediaNotify").checked=p.mediaNotify!==false;
  $("#cfgEquipHalteres").checked=!!p.equipment.halteres;
  $("#cfgEquipBike").checked=!!p.equipment.bike;
  $("#cfgEquipCorporal").checked=!!p.equipment.corporal;
@@ -1065,6 +1362,7 @@ $("#saveConfig").onclick=()=>{
  p.restSeconds=+$("#cfgRest").value;
  p.startDate=$("#cfgStart").value||todayISO();
  p.autoRest=$("#cfgAutoRest").checked;
+ p.mediaNotify=$("#cfgMediaNotify").checked;
  p.equipment={halteres:$("#cfgEquipHalteres").checked,bike:$("#cfgEquipBike").checked,corporal:$("#cfgEquipCorporal").checked};
  if(p.equipment.corporal){p.equipment.halteres=false;p.equipment.bike=false}
  p.restrictions={semImpacto:$("#cfgSemImpacto").checked,semChao:$("#cfgSemChao").checked};
@@ -1073,7 +1371,7 @@ $("#saveConfig").onclick=()=>{
  p.spinning={cycles:Math.round(num("#cfgSpinCycles",5,1,12)),forte:num("#cfgSpinForte",1,.25,10),
   leve:num("#cfgSpinLeve",2,.25,10),warm:num("#cfgSpinWarm",5,0,20),cool:num("#cfgSpinCool",5,0,20)};
  saveStore();selectedWeek=currentWeek(p);$("#week").value=String(selectedWeek);
- render();fillConfig();
+ render();fillConfig();syncMediaSession(true);
  $("#exportStatus").textContent="Configuração de "+p.name+" salva ✓";
 };
 $("#restartCycle").onclick=()=>{
@@ -1087,6 +1385,7 @@ $("#deleteProfile").onclick=()=>{
  const p=profile();if(!p)return;
  if(store.profiles.length<=1){alert("Este é o único perfil. Crie outro antes de excluir.");return}
  if(!confirm("Excluir o perfil de "+p.name+" e todo o progresso dele neste aparelho? Isso não tem desfazer."))return;
+ spinningActive=false;stopAllTimers(true);
  delete store.data[p.id];
  store.profiles=store.profiles.filter(x=>x.id!==p.id);
  store.activeId=store.profiles[0].id;
@@ -1130,6 +1429,7 @@ function importPayload(payload){
   restrictions:{...base.restrictions,...(payload.profile.restrictions||{})},
   spinning:{...base.spinning,...(payload.profile.spinning||{})}};
  const data={...emptyData(),...(payload.data||{})};
+ spinningActive=false;stopAllTimers(true);
  store.profiles.push(p);store.data[p.id]=data;store.activeId=p.id;
  saveStore();selectedWeek=currentWeek(p);selectedDay=todayDayIndex();$("#week").value=String(selectedWeek);
  render();fillConfig();
@@ -1137,6 +1437,7 @@ function importPayload(payload){
 }
 /* Trocar / criar perfil */
 $("#profileSelect").onchange=()=>{
+ spinningActive=false;stopAllTimers(true);
  store.activeId=$("#profileSelect").value;saveStore();
  selectedWeek=currentWeek(profile());selectedDay=todayDayIndex();$("#week").value=String(selectedWeek);
  if(!$("#configPanel").hidden)fillConfig();
@@ -1154,6 +1455,7 @@ $("#profileForm").addEventListener("submit",ev=>{
  const name=$("#newProfileName").value.trim();
  if(!name){ev.preventDefault();return}
  const p=defaultProfile(name,$("#newProfilePreset").value,$("#newProfileLevel").value,$("#newProfileTime").value||null);
+ spinningActive=false;stopAllTimers(true);
  store.profiles.push(p);store.data[p.id]=emptyData();store.activeId=p.id;
  saveStore();selectedWeek=1;selectedDay=todayDayIndex();$("#week").value="1";
  render();
@@ -1180,7 +1482,7 @@ function renderLibrary(){
  }).join("");
  $$("[data-library-timer]").forEach(b=>b.onclick=()=>{
   const ex=EX[b.dataset.libraryTimer];
-  dockStart({mode:"work",title:ex.name,subtitle:"Biblioteca · exercício por tempo",seconds:ex.timed,beeps:2,
+  dockStart({mode:"work",title:ex.name,short:ex.name,subtitle:"Biblioteca · exercício por tempo",seconds:ex.timed,beeps:2,
    doneBody:ex.name+" concluído.",onDone:releaseWakeLockIfIdle});
  });
  $$("[data-library-rest]").forEach(b=>b.onclick=()=>startRestTimer(profile().restSeconds,"Após "+b.dataset.libraryRest));
@@ -1248,13 +1550,13 @@ function runFreeCurrent(){
  next.type="button";next.className="primary";
  next.textContent=freeIndex===freeQueue.length-1?"Finalizar sessão":"Próximo exercício";
  next.onclick=advanceFreeSession;status.appendChild(next);
- dockStart({mode:"work",title:name,subtitle:"Treino livre · "+(freeIndex+1)+"/"+freeQueue.length,
+ dockStart({mode:"work",title:name,short:name,subtitle:"Treino livre · "+(freeIndex+1)+"/"+freeQueue.length,
   seconds:+$("#freeWorkTime").value,beeps:2,doneBody:name+" concluído.",
   onDone:()=>{}});
 }
 function advanceFreeSession(){
  if(!freeActive)return;
- dockStop(true);freeIndex++;
+ stopTimer("work");freeIndex++;
  if(freeIndex>=freeQueue.length){finishFreeSession();return}
  const rest=+$("#freeRestTime").value;
  const status=$("#freeSessionStatus");
@@ -1270,7 +1572,7 @@ function advanceFreeSession(){
 }
 function finishFreeSession(){
  if(!freeActive)return;
- dockStop(true);
+ stopTimer("work");stopTimer("rest");
  const data=pdata();
  data.freeHistory.unshift({id:uid(),completedAt:new Date().toISOString(),
   durationMinutes:Math.max(1,Math.round((Date.now()-freeStartedAt)/60000)),
@@ -1478,7 +1780,7 @@ function render(){
  if(!profile())return;
  renderProfiles();renderNext();renderDays();renderSession();
  renderLibrary();renderFreeChoices();renderFreeHistory();renderProgress();
- syncRestPanel();
+ syncRestPanel();renderDock();
 }
 (function init(){
  const hadStore=loadStore();
