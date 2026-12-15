@@ -450,19 +450,32 @@ function runFreeCurrent(){
  old=document.createElement("button");old.id="freeNext";old.type="button";old.className="primary";old.textContent=freeIndex===freeQueue.length-1?"Finalizar sessão":"Próximo exercício";
  old.onclick=()=>advanceFreeSession();document.querySelector("#freeSessionStatus").appendChild(old);
 }
+let freeRestTicker=null,freeRestRemaining=0;
 function advanceFreeSession(){
  if(!freeActive)return;
  if(workTimer){clearInterval(workTimer);workTimer=null}
  document.querySelector("#exerciseDock").classList.remove("show");
  freeIndex++;
  if(freeIndex>=freeQueue.length){finishFreeSession();return}
- const rest=+document.querySelector("#freeRestTime").value;
- seconds=remaining=rest;showClock();
- document.querySelector("#freeSessionStatus").textContent="Pausa de "+rest+" segundos concluída? Quando estiver pronto, avance para "+freeQueue[freeIndex]+".";
- const next=document.createElement("button");next.type="button";next.className="primary";next.textContent="Iniciar próximo exercício";next.onclick=runFreeCurrent;document.querySelector("#freeSessionStatus").appendChild(next);
+ freeRestRemaining=+document.querySelector("#freeRestTime").value;
+ const status=document.querySelector("#freeSessionStatus");
+ status.textContent="Recuperação · próximo: "+freeQueue[freeIndex]+" · "+freeRestRemaining+" s";
+ if(freeRestTicker)clearInterval(freeRestTicker);
+ freeRestTicker=setInterval(()=>{
+  freeRestRemaining=Math.max(0,freeRestRemaining-1);
+  status.textContent="Recuperação · próximo: "+freeQueue[freeIndex]+" · "+freeRestRemaining+" s";
+  if(freeRestRemaining===0){
+   clearInterval(freeRestTicker);freeRestTicker=null;
+   status.textContent="Pausa concluída. Quando estiver pronto, inicie: "+freeQueue[freeIndex]+".";
+   const next=document.createElement("button");next.type="button";next.className="primary";next.textContent="Iniciar próximo exercício";next.onclick=runFreeCurrent;status.appendChild(next);
+   if("vibrate" in navigator)navigator.vibrate([120,70,120]);
+   sendNotification("Pausa concluída","Quando estiver pronto, continue seu treino livre.","fitcasa-free-rest-finished");
+  }
+ },1000);
 }
 function finishFreeSession(){
  if(!freeActive)return;
+ if(freeRestTicker){clearInterval(freeRestTicker);freeRestTicker=null;}
  if(workTimer){clearInterval(workTimer);workTimer=null}
  document.querySelector("#exerciseDock").classList.remove("show");
  const duration=Math.max(1,Math.round((Date.now()-freeStartedAt)/60000));
