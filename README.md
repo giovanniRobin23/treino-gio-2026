@@ -1,12 +1,12 @@
 # FitCasa — Treino em Casa (PWA parametrizável)
 
-Aplicativo instalável de treino em casa com **perfis locais parametrizáveis**: cada pessoa tem a própria grade semanal, horário, nível, equipamentos e progresso — sem login e sem backend. Combina força com halteres/peso corporal, spinning contínuo e intervalado, recuperação ativa e treino livre.
+Aplicativo instalável de treino em casa com **perfis locais parametrizáveis**: cada pessoa tem a própria grade semanal, horário, nível, equipamentos e progresso — sem login e sem backend. Combina três modalidades por perfil — **Força em casa**, **Hyrox (adaptado)** e **Calistenia** — com spinning, recuperação ativa e treino livre.
 
 ## Como usar (perfis)
 
-1. Na primeira abertura, crie seu perfil: nome, grade inicial (ex.: qua/sex/sáb de manhã), nível e horário-alvo.
-2. Para outra pessoa usar no mesmo aparelho, toque em **+ Perfil** e crie o perfil dela. Troque de perfil no seletor "Quem vai treinar?".
-3. Em **⚙ Configurar**, ajuste por perfil: dias e qual treino em cada dia (Força A/B/C, spinning contínuo/intervalado, recuperação, descanso), horário-alvo, duração alvo, descanso entre séries, nível, equipamentos (halteres, bike ou só peso corporal), restrições (sem impacto, sem chão) e os ciclos do spinning intervalado.
+1. Na primeira abertura, crie seu perfil: nome, **modalidade** (Força em casa, Hyrox adaptado ou Calistenia), grade inicial da modalidade, nível e horário-alvo.
+2. Para outra pessoa usar no mesmo aparelho, toque em **+ Perfil** e crie o perfil dela — ela pode usar outra modalidade. Troque de perfil no seletor "Quem vai treinar?".
+3. Em **⚙ Configurar**, ajuste por perfil: modalidade, dias e qual treino em cada dia (só os modelos da modalidade), horário-alvo, duração alvo, descanso entre séries, nível, equipamentos (halteres, bike, barra fixa, paralelas, argolas, elásticos, corrida, remo/SkiErg, sled, wall ball ou só peso corporal), restrições (sem impacto, sem chão) e os ciclos do spinning intervalado. Trocar a modalidade carrega a grade sugerida dela e mantém progresso e histórico.
 4. A abertura mostra o **próximo treino** do perfil ativo. Marque cada série nos círculos; o descanso começa sozinho (configurável) e avisa com som e vibração. Com vários timers rodando, alterne entre eles nas abas do dock ou pelos controles de faixa da notificação de mídia.
 5. Para usar em outro celular, **⚙ Configurar → Exportar perfil (JSON)** e importe no outro aparelho. Isso também serve de backup: os dados ficam só no navegador do aparelho.
 
@@ -21,7 +21,12 @@ Aplicativo instalável de treino em casa com **perfis locais parametrizáveis**:
 - Avisos com som (beep), vibração e notificação; tela mantida acordada durante o treino (Wake Lock, quando suportado).
 - Concluir treino incompleto pede confirmação; dá para desfazer a conclusão e apagar itens do histórico.
 - Biblioteca de exercícios com filtros, mapas musculares e técnica com busca curada (abre sem perder o estado do treino).
-- Exercícios sem o equipamento do perfil mostram alternativa sugerida em vez de sumirem.
+- **Modalidades por perfil:** Força em casa (Força A/B/C + spinning), Hyrox adaptado (base aeróbica, estações, simulado curto for time e força complementar) e Calistenia (empurrar, puxar, pernas/core, corpo inteiro e habilidades opcionais), cada uma com presets de grade próprios.
+- **Só o compatível no plano:** próximo treino, grade e treino do dia mostram apenas exercícios da modalidade, com o equipamento, o nível e as restrições do perfil. O que não combina é substituído automaticamente por um equivalente compatível (marcado como "adaptado" nas estações Hyrox) ou sai da sessão — nada aparece bloqueado.
+- **Catálogo inteiro no avulso:** biblioteca e treino livre listam todos os exercícios de todas as modalidades, com filtro por modalidade e um selo "✓ Compatível com seu perfil" ou "Fora do seu perfil: requer barra fixa" — sem impedir a escolha.
+- **Hyrox em casa (adaptação honesta):** estações clássicas com alvos por nível e substituições pelo equipamento configurado — corrida ↔ bike/marcha, SkiErg → puxada alta com halteres, sled push/pull → agachamento/remada com carga, burpee broad jump → meio burpee sem salto, remo → remada com halteres/mochila, farmer's carry → mochila pesada, sandbag lunges → afundos com haltere, wall balls → agachamento com arremesso sem bola. Semana 4 é leve (~60% do volume). Não equivale à prova oficial.
+- **Calistenia com progressões:** flexão inclinada → padrão → diamante/declinada, remada invertida/assistida → barra fixa, mergulho entre cadeiras → paralelas, agachamento → búlgaro → pistol assistido, dead bug → hollow hold → L-sit, pike push-up → handstand na parede. Sem barra/paralelas/argolas, o plano usa as alternativas com o que o perfil tem.
+- Histórico e imagem de resumo registram a modalidade de cada treino; perfis antigos e importados sem modalidade entram como Força em casa.
 - Progresso com sequência (streak), treinos feitos, barras por semana e histórico do plano.
 - Compartilhar imagem de resumo da sessão (claro/escuro).
 - PWA instalável, offline após a primeira visita, temas claro/escuro/sistema.
