@@ -1,4 +1,4 @@
-const CACHE = "fitcasa-v9";
+const CACHE = "fitcasa-v12";
 const ASSETS = ["./", "./index.html", "./manifest.webmanifest", "./fitcasa-icon.svg", "./fitcasa-logo.svg"];
 
 self.addEventListener("install", event => {
@@ -8,9 +8,15 @@ self.addEventListener("install", event => {
 
 self.addEventListener("activate", event => {
   event.waitUntil(
-    caches.keys().then(keys => Promise.all(
-      keys.filter(key => key !== CACHE).map(key => caches.delete(key))
-    ))
+    caches.keys().then(async keys => {
+      // Keep the current shell and the immediately previous FitCasa cache
+      // for safer rollback/offline recovery; never delete unrelated app caches.
+      const previous = keys
+        .filter(key => /^fitcasa-v\d+$/.test(key) && key !== CACHE)
+        .sort((a, b) => Number(b.match(/v(\d+)$/)[1]) - Number(a.match(/v(\d+)$/)[1]))
+        .slice(1);
+      await Promise.all(previous.map(key => caches.delete(key)));
+    })
   );
   self.clients.claim();
 });
