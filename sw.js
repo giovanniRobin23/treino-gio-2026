@@ -1,4 +1,4 @@
-const CACHE = "fitcasa-v15";
+const CACHE = "fitcasa-v16";
 const ASSETS = ["./", "./index.html", "./manifest.webmanifest", "./fitcasa-icon.svg", "./fitcasa-logo.svg", "./icon.svg"];
 
 self.addEventListener("install", event => {

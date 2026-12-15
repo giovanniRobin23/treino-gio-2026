@@ -41,6 +41,10 @@ button:focus-visible,select:focus-visible,a:focus-visible,input:focus-visible{ou
 .theme-toggle{display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:6px 11px;border-radius:999px;font-size:.78rem;font-weight:700}
 .tag{display:inline-block;background:var(--surface-2);color:var(--accent);border-radius:999px;padding:4px 9px;font-size:.78rem;margin:3px 4px 3px 0;font-weight:700}
 .tag.warn{color:var(--warn)}
+.tag.ok{color:var(--accent)}
+.compat-badge{display:inline-block;border-radius:999px;padding:2px 8px;font-size:.7rem;font-weight:800;margin-top:4px;background:var(--surface-2);color:var(--accent)}
+.compat-badge.needs{color:var(--warn)}
+.modality-desc{margin:4px 0 0}
 .progress{height:10px;background:var(--surface-2);border-radius:99px;overflow:hidden;margin:8px 0}
 .progress span{display:block;height:100%;width:0;background:linear-gradient(90deg,#078f8c,#25b6a8);transition:width .2s}
 .timer{font-size:2rem;font-weight:800;font-variant-numeric:tabular-nums}
@@ -290,20 +294,34 @@ legend{font-weight:800;padding:0 6px}
  <p class="muted">Tudo aqui vale só para o perfil ativo. Outra pessoa pode ter dias, horário e nível completamente diferentes no mesmo aparelho.</p>
  <div class="config-grid">
   <label>Nome do perfil<input type="text" id="cfgName" autocomplete="off"></label>
+  <label>Modalidade<select id="cfgModality">
+   <option value="forca">Força em casa</option>
+   <option value="hyrox">Hyrox (adaptado)</option>
+   <option value="calistenia">Calistenia</option>
+  </select></label>
   <label>Nível<select id="cfgLevel"><option value="iniciante">Iniciante</option><option value="intermediario">Intermediário</option></select></label>
   <label>Horário-alvo<input type="time" id="cfgTime"></label>
   <label>Duração alvo da sessão<select id="cfgDuration"><option value="25">25 min</option><option value="40">40 min</option><option value="60">60 min</option></select></label>
   <label>Descanso entre séries<select id="cfgRest"><option value="30">30 s</option><option value="45">45 s</option><option value="60">60 s</option><option value="90">90 s</option><option value="120">120 s</option></select></label>
   <label>Início do ciclo de 4 semanas<input type="date" id="cfgStart"></label>
  </div>
+ <p class="helper modality-desc" id="cfgModalityDesc"></p>
  <label class="check-row"><input type="checkbox" id="cfgAutoRest"> Iniciar descanso automaticamente ao completar uma série</label>
  <label class="check-row"><input type="checkbox" id="cfgMediaNotify"> Mostrar timer nas notificações (como música tocando)</label>
  <p class="helper" style="margin-top:-4px">No Android/Chrome, o timer aparece na cortina de notificações e na tela bloqueada, com pausar/continuar e ±15 s — igual a um player de música. Requer os avisos ativados.</p>
  <fieldset><legend>Equipamentos disponíveis</legend>
   <label class="check-row"><input type="checkbox" id="cfgEquipHalteres"> Halteres</label>
   <label class="check-row"><input type="checkbox" id="cfgEquipBike"> Bicicleta / spinning</label>
+  <label class="check-row"><input type="checkbox" id="cfgEquipBarra"> Barra fixa</label>
+  <label class="check-row"><input type="checkbox" id="cfgEquipParalelas"> Paralelas / dip station</label>
+  <label class="check-row"><input type="checkbox" id="cfgEquipArgolas"> Argolas</label>
+  <label class="check-row"><input type="checkbox" id="cfgEquipElasticos"> Elásticos</label>
+  <label class="check-row"><input type="checkbox" id="cfgEquipCorrida"> Corrida (rua/esteira)</label>
+  <label class="check-row"><input type="checkbox" id="cfgEquipRemo"> Remo ergômetro / SkiErg</label>
+  <label class="check-row"><input type="checkbox" id="cfgEquipSled"> Sled / trenó</label>
+  <label class="check-row"><input type="checkbox" id="cfgEquipWallball"> Wall ball / bola medicinal</label>
   <label class="check-row"><input type="checkbox" id="cfgEquipCorporal"> Só peso corporal (sem equipamentos)</label>
-  <p class="helper">Exercícios sem o equipamento aparecem com uma alternativa sugerida, em vez de sumirem do treino.</p>
+  <p class="helper">No plano do perfil, só aparecem exercícios compatíveis com a modalidade, os equipamentos, o nível e as restrições — o que não combina é substituído por um equivalente ou sai da sessão. No treino livre e na biblioteca avulsa, o catálogo inteiro continua disponível.</p>
  </fieldset>
  <fieldset><legend>Restrições</legend>
   <label class="check-row"><input type="checkbox" id="cfgSemImpacto"> Evitar impacto</label>
@@ -345,7 +363,13 @@ legend{font-weight:800;padding:0 6px}
 
 <section class="panel" id="exerciseLibrary">
  <div class="eyebrow">BIBLIOTECA FITCASA</div><h2>Exercícios avulsos</h2>
- <p class="muted">Escolha uma região ou explore uma sessão completa. Os desenhos destacam as áreas mais envolvidas em cada movimento.</p>
+ <p class="muted">Catálogo completo, de todas as modalidades. O selo mostra o que combina com o perfil ativo; aqui você pode escolher qualquer exercício, mesmo que exija outro equipamento.</p>
+ <div class="library-tabs" id="libraryModalities" role="group" aria-label="Modalidade">
+  <button type="button" data-library-modality="all" aria-pressed="true">Todas as modalidades</button>
+  <button type="button" data-library-modality="forca" aria-pressed="false">Força em casa</button>
+  <button type="button" data-library-modality="hyrox" aria-pressed="false">Hyrox</button>
+  <button type="button" data-library-modality="calistenia" aria-pressed="false">Calistenia</button>
+ </div>
  <div class="library-tabs" role="group" aria-label="Tipo de exercício">
   <button type="button" data-library-mode="strength" aria-pressed="true">Fortalecimento</button>
   <button type="button" data-library-mode="endurance" aria-pressed="false">Resistência</button>
@@ -368,6 +392,12 @@ legend{font-weight:800;padding:0 6px}
  <div class="free-settings">
   <label>Tempo por exercício<select id="freeWorkTime"><option value="30">30 segundos</option><option value="45" selected>45 segundos</option><option value="60">60 segundos</option><option value="90">90 segundos</option></select></label>
   <label>Descanso entre exercícios<select id="freeRestTime"><option value="30">30 segundos</option><option value="45">45 segundos</option><option value="60" selected>60 segundos</option><option value="90">90 segundos</option><option value="120">120 segundos</option></select></label>
+ </div>
+ <div class="library-tabs" id="freeModalities" role="group" aria-label="Modalidade do treino livre">
+  <button type="button" data-free-modality="all" aria-pressed="true">Todas</button>
+  <button type="button" data-free-modality="forca" aria-pressed="false">Força em casa</button>
+  <button type="button" data-free-modality="hyrox" aria-pressed="false">Hyrox</button>
+  <button type="button" data-free-modality="calistenia" aria-pressed="false">Calistenia</button>
  </div>
  <div class="free-toolbar"><strong id="freeSelectedCount">0 selecionados</strong><button type="button" id="freeSelectBalanced">Selecionar corpo inteiro</button><button type="button" id="freeClear">Limpar</button></div>
  <div id="freeExerciseChoices" class="free-choices"></div>
@@ -413,6 +443,9 @@ legend{font-weight:800;padding:0 6px}
  <li>Nível intermediário adiciona 1 série por exercício (exceto na semana leve).</li>
  <li>Spinning contínuo: esforço 4–5/10, em ritmo que permita conversar.</li>
  <li>Intervalado: aquecimento + ciclos de forte/leve configuráveis no perfil + desaquecimento.</li>
+ <li><strong>Hyrox (adaptado):</strong> estações em sequência no seu ritmo, com substituições pelo equipamento do perfil. É uma adaptação para casa/academia — não equivale à prova oficial. Semana 4 é leve: ~60% do volume.</li>
+ <li><strong>Calistenia:</strong> progressões por nível (ex.: flexão inclinada → padrão → diamante/declinada). Domine a faixa de repetições com técnica antes de subir de nível.</li>
+ <li>No plano, só entram exercícios compatíveis com o perfil; no treino livre, o catálogo é inteiro.</li>
  <li>Interrompa se sentir dor aguda, tontura ou mal-estar. Descanso também faz parte do treino.</li>
 </ul></section>
 
@@ -460,12 +493,13 @@ legend{font-weight:800;padding:0 6px}
   <p class="muted">Crie um perfil com a sua grade. Cada pessoa tem dias, horário, nível e progresso próprios — dá para ajustar tudo depois em ⚙ Configurar.</p>
   <div class="form-stack">
    <label>Seu nome<input type="text" id="newProfileName" required maxlength="40" placeholder="Ex.: Gio, Thaylise…" autocomplete="off"></label>
-   <label>Grade inicial<select id="newProfilePreset">
-    <option value="qua-sex-sab">Qua / Sex / Sáb de manhã (força, força, spinning)</option>
-    <option value="seg-qua-sex">Seg / Qua / Sex (força A, B e C)</option>
-    <option value="cardio">Ter / Qui / Sáb (spinning e intervalado)</option>
-    <option value="leve">Leve: Seg recuperação / Qua força / Sex recuperação</option>
+   <label>Modalidade<select id="newProfileModality">
+    <option value="forca">Força em casa — halteres e peso corporal</option>
+    <option value="hyrox">Hyrox (adaptado) — corrida/bike + estações</option>
+    <option value="calistenia">Calistenia — peso corporal e progressões</option>
    </select></label>
+   <p class="helper modality-desc" id="newProfileModalityDesc"></p>
+   <label>Grade inicial<select id="newProfilePreset"></select></label>
    <label>Nível<select id="newProfileLevel"><option value="iniciante">Iniciante</option><option value="intermediario">Intermediário</option></select></label>
    <label>Horário-alvo<input type="time" id="newProfileTime" value="07:00"></label>
   </div>
@@ -533,6 +567,88 @@ const CATALOG=[
  {name:"Spinning em ritmo constante",region:"legs",kind:"endurance",primary:"Quadríceps e glúteos",secondary:"Panturrilhas e sistema cardiovascular",dose:"25–40 min",equip:"bike",alt:"Marcha estacionária ou caminhada em ritmo constante",query:"spinning iniciante ritmo constante baixo impacto"},
  {name:"Spinning intervalado",region:"legs",kind:"endurance",primary:"Pernas",secondary:"Sistema cardiovascular",dose:"22–28 min aprox.",equip:"bike",alt:"Marcha estacionária alternando ritmo forte e leve",query:"spinning intervalado iniciante treino"}
 ];
+/* Modalidades e equivalentes dos exercícios originais (Força em casa).
+   Exercício sem "modalities" é só de Força em casa; os compartilhados também
+   entram na Calistenia, e o spinning também serve ao Hyrox. "equiv" é a
+   substituição automática no plano quando o exercício não combina com o
+   perfil (equipamento, nível ou restrição). */
+const SHARED_CALISTENIA=["Agachamento com peso corporal","Elevação de quadril","Ponte de glúteos",
+ "Elevação de panturrilha","Sentar e levantar da cadeira","Marcha estacionária","Step touch lateral",
+ "Flexão inclinada","Flexão na parede","Bird dog","Bird dog alternado","Dead bug","Prancha",
+ "Prancha lateral com joelhos apoiados","Caminhada ou mobilidade leve","Afundo para trás"];
+const EQUIV={
+ "Agachamento com halter":["Agachamento com peso corporal"],
+ "Agachamento sumô com halter":["Agachamento com peso corporal"],
+ "Afundo para trás":["Sentar e levantar da cadeira"],
+ "Supino com halteres no chão":["Flexão inclinada"],
+ "Remada curvada com halteres":["Remada com mochila","Remada invertida"],
+ "Remada unilateral":["Remada com mochila","Remada invertida"],
+ "Levantamento terra romeno":["Elevação de quadril","Ponte de glúteos"],
+ "Desenvolvimento de ombros":["Pike push-up","Elevação alternada de braços"],
+ "Rosca bíceps":["Remada com mochila"],
+ "Tríceps com halter":["Mergulho entre cadeiras","Flexão inclinada"],
+ "Elevação de quadril":["Sentar e levantar da cadeira"],
+ "Ponte de glúteos":["Sentar e levantar da cadeira"],
+ "Dead bug":["Prancha"],
+ "Prancha":["Prancha alta com apoio"],
+ "Prancha lateral com joelhos apoiados":["Prancha alta com apoio"],
+ "Bird dog":["Marcha estacionária"],
+ "Bird dog alternado":["Marcha estacionária"],
+ "Spinning em ritmo constante":["Marcha estacionária","Caminhada ou mobilidade leve"],
+ "Spinning intervalado":["Marcha estacionária"]
+};
+CATALOG.forEach(e=>{
+ e.modalities=["forca"];
+ if(SHARED_CALISTENIA.includes(e.name))e.modalities.push("calistenia");
+ if(e.equip==="bike")e.modalities.push("hyrox");
+ if(["Agachamento com halter","Agachamento com peso corporal","Remada curvada com halteres",
+     "Afundo para trás","Marcha estacionária","Dead bug","Levantamento terra romeno"].includes(e.name))
+  e.modalities.push("hyrox");
+ if(EQUIV[e.name])e.equiv=EQUIV[e.name];
+});
+/* Exercícios das modalidades Hyrox (adaptado) e Calistenia.
+   "equip" pode ser um equipamento ou uma lista (todos necessários).
+   "impact"/"floor" alimentam as restrições do perfil; "minLevel" esconde a
+   progressão avançada de quem está no iniciante (no plano). */
+CATALOG.push(
+ /* --- Hyrox: corrida e estações clássicas --- */
+ {name:"Corrida",region:"legs",kind:"endurance",modalities:["hyrox"],primary:"Pernas e sistema cardiovascular",secondary:"Panturrilhas e core",dose:"1 km em ritmo sustentável",equip:"corrida",impact:true,equiv:["Spinning em ritmo constante","Marcha estacionária"],query:"corrida iniciante ritmo sustentável técnica respiração"},
+ {name:"Corrida intervalada curta",region:"legs",kind:"endurance",modalities:["hyrox"],primary:"Sistema cardiovascular",secondary:"Pernas",dose:"6 × 400 m forte / 200 m leve",equip:"corrida",impact:true,minLevel:"intermediario",equiv:["Spinning intervalado","Marcha estacionária"],query:"treino intervalado corrida 400 metros iniciante"},
+ {name:"SkiErg",region:"back",kind:"endurance",modalities:["hyrox"],primary:"Dorsais e tríceps",secondary:"Core e quadris",dose:"500–1.000 m",equip:"remo",equiv:["Puxada alta com halteres","Spinning em ritmo constante"],query:"SkiErg técnica execução correta hyrox"},
+ {name:"Puxada alta com halteres",region:"back",kind:"strength",modalities:["hyrox","forca"],primary:"Dorsais e tríceps",secondary:"Core",dose:"40–60 s de puxadas ritmadas",equip:"halteres",timed:45,equiv:["Marcha estacionária"],query:"ski erg caseiro com halteres alternativa exercício"},
+ {name:"Sled push (empurrar trenó)",region:"legs",kind:"strength",modalities:["hyrox"],primary:"Quadríceps e glúteos",secondary:"Panturrilhas e core",dose:"25–50 m empurrando",equip:"sled",equiv:["Agachamento com halter","Agachamento com peso corporal"],query:"sled push técnica hyrox empurrar trenó"},
+ {name:"Sled pull (puxar trenó)",region:"back",kind:"strength",modalities:["hyrox"],primary:"Dorsais e posteriores",secondary:"Bíceps e core",dose:"25–50 m puxando",equip:"sled",equiv:["Remada curvada com halteres","Remada com mochila"],query:"sled pull técnica hyrox puxar trenó corda"},
+ {name:"Burpee broad jump",region:"legs",kind:"endurance",modalities:["hyrox"],primary:"Corpo inteiro",secondary:"Sistema cardiovascular",dose:"40–80 m (burpee + salto à frente)",impact:true,floor:true,equiv:["Meio burpee sem salto","Sentar e levantar da cadeira"],query:"burpee broad jump técnica hyrox"},
+ {name:"Meio burpee sem salto",region:"legs",kind:"endurance",modalities:["hyrox","calistenia"],primary:"Corpo inteiro",secondary:"Sistema cardiovascular",dose:"8–12 repetições sem salto",equiv:["Sentar e levantar da cadeira"],query:"meio burpee sem impacto iniciante exercício"},
+ {name:"Remo ergômetro",region:"back",kind:"endurance",modalities:["hyrox"],primary:"Dorsais e pernas",secondary:"Core e braços",dose:"500–1.000 m",equip:"remo",equiv:["Remada curvada com halteres","Remada com mochila","Spinning em ritmo constante"],query:"remo ergômetro técnica execução correta iniciante"},
+ {name:"Farmer's carry",region:"core",kind:"strength",modalities:["hyrox","forca"],primary:"Antebraços e trapézio",secondary:"Core e glúteos",dose:"100–200 m carregando",equip:"halteres",equiv:["Caminhada com mochila pesada"],query:"farmer carry com halteres técnica postura"},
+ {name:"Caminhada com mochila pesada",region:"core",kind:"strength",modalities:["hyrox","forca"],primary:"Core e pernas",secondary:"Postura e pegada",dose:"100–200 m com mochila carregada",equiv:["Marcha estacionária"],query:"caminhada com mochila pesada rucking iniciante"},
+ {name:"Sandbag lunges",region:"legs",kind:"strength",modalities:["hyrox"],primary:"Quadríceps e glúteos",secondary:"Core e equilíbrio",dose:"50–100 m de afundos com carga",equip:"halteres",equiv:["Afundo para trás","Agachamento com peso corporal"],query:"sandbag lunges hyrox técnica afundo com carga"},
+ {name:"Wall balls",region:"legs",kind:"endurance",modalities:["hyrox"],primary:"Quadríceps e ombros",secondary:"Core e sistema cardiovascular",dose:"30–75 arremessos",equip:"wallball",equiv:["Agachamento com arremesso sem bola","Agachamento com peso corporal"],query:"wall balls técnica agachamento arremesso hyrox"},
+ {name:"Agachamento com arremesso sem bola",region:"legs",kind:"endurance",modalities:["hyrox"],primary:"Quadríceps e ombros",secondary:"Core",dose:"30–50 agachamentos com braços ao alto",equiv:["Agachamento com peso corporal"],query:"agachamento com elevação de braços exercício em casa"},
+ /* --- Calistenia: empurrar --- */
+ {name:"Flexão padrão",region:"chest",kind:"strength",modalities:["calistenia"],primary:"Peitoral",secondary:"Tríceps e core",dose:"6–15 repetições",floor:true,equiv:["Flexão inclinada"],query:"flexão de braço execução correta técnica corpo reto"},
+ {name:"Flexão diamante",region:"chest",kind:"strength",modalities:["calistenia"],primary:"Tríceps e peitoral interno",secondary:"Ombros",dose:"5–12 repetições",floor:true,minLevel:"intermediario",equiv:["Flexão padrão","Flexão inclinada"],query:"flexão diamante técnica tríceps"},
+ {name:"Flexão declinada",region:"chest",kind:"strength",modalities:["calistenia"],primary:"Peitoral superior",secondary:"Ombros e tríceps",dose:"5–12 repetições, pés elevados",minLevel:"intermediario",equiv:["Flexão padrão","Flexão inclinada"],query:"flexão declinada pés elevados técnica"},
+ {name:"Pike push-up",region:"shoulders",kind:"strength",modalities:["calistenia"],primary:"Deltoides",secondary:"Tríceps e core",dose:"5–10 repetições",equiv:["Flexão inclinada"],query:"pike push up flexão ombros técnica iniciante"},
+ {name:"Mergulho entre cadeiras",region:"shoulders",kind:"strength",modalities:["calistenia"],primary:"Tríceps e peitoral",secondary:"Deltoide anterior",dose:"6–12 repetições",equiv:["Flexão inclinada"],query:"mergulho entre cadeiras dips em casa técnica segura"},
+ {name:"Mergulho nas paralelas",region:"shoulders",kind:"strength",modalities:["calistenia"],primary:"Tríceps e peitoral",secondary:"Deltoides",dose:"5–12 repetições",equip:"paralelas",minLevel:"intermediario",equiv:["Mergulho entre cadeiras","Flexão inclinada"],query:"mergulho nas paralelas dips técnica execução"},
+ {name:"Handstand encostado na parede",region:"shoulders",kind:"strength",modalities:["calistenia"],primary:"Ombros e core",secondary:"Punhos e equilíbrio",dose:"15–40 s encostado na parede",floor:true,timed:30,minLevel:"intermediario",equiv:["Pike push-up"],query:"handstand parede iniciante progressão segura"},
+ /* --- Calistenia: puxar --- */
+ {name:"Barra fixa",region:"back",kind:"strength",modalities:["calistenia"],primary:"Dorsais",secondary:"Bíceps e antebraços",dose:"3–10 repetições",equip:"barra",minLevel:"intermediario",equiv:["Barra fixa assistida com elástico","Remada invertida","Remada com mochila"],query:"barra fixa execução correta técnica iniciante"},
+ {name:"Barra fixa assistida com elástico",region:"back",kind:"strength",modalities:["calistenia"],primary:"Dorsais",secondary:"Bíceps e antebraços",dose:"5–10 repetições com ajuda do elástico",equip:["barra","elasticos"],equiv:["Remada invertida","Remada com mochila"],query:"barra fixa assistida elástico progressão iniciante"},
+ {name:"Remada invertida",region:"back",kind:"strength",modalities:["calistenia"],primary:"Dorsais e romboides",secondary:"Bíceps e core",dose:"8–15 repetições",equip:"barra",equiv:["Remada com mochila"],query:"remada invertida barra baixa técnica australian pull up"},
+ {name:"Remada nas argolas",region:"back",kind:"strength",modalities:["calistenia"],primary:"Dorsais e romboides",secondary:"Bíceps e core",dose:"8–12 repetições",equip:"argolas",equiv:["Remada invertida","Remada com mochila"],query:"remada nas argolas técnica calistenia"},
+ {name:"Remada com mochila",region:"back",kind:"strength",modalities:["calistenia","forca","hyrox"],primary:"Dorsais e romboides",secondary:"Bíceps e core",dose:"10–15 repetições com mochila carregada",equiv:["Marcha estacionária"],query:"remada com mochila exercício costas em casa"},
+ {name:"Elevação de pernas suspenso",region:"core",kind:"strength",modalities:["calistenia"],primary:"Abdômen e flexores do quadril",secondary:"Pegada e dorsais",dose:"6–12 repetições",equip:"barra",minLevel:"intermediario",equiv:["Dead bug","Prancha"],query:"elevação de pernas barra fixa abdômen técnica"},
+ /* --- Calistenia: pernas e core --- */
+ {name:"Agachamento búlgaro sem carga",region:"legs",kind:"strength",modalities:["calistenia"],primary:"Quadríceps e glúteos",secondary:"Equilíbrio e core",dose:"6–10 por perna",equiv:["Afundo para trás","Sentar e levantar da cadeira"],query:"agachamento búlgaro sem carga técnica iniciante"},
+ {name:"Pistol squat assistido",region:"legs",kind:"strength",modalities:["calistenia"],primary:"Quadríceps e glúteos",secondary:"Equilíbrio e mobilidade",dose:"3–6 por perna, apoiando numa cadeira",minLevel:"intermediario",equiv:["Agachamento búlgaro sem carga","Sentar e levantar da cadeira"],query:"pistol squat assistido progressão iniciante"},
+ {name:"Nordic curl assistido",region:"legs",kind:"strength",modalities:["calistenia"],primary:"Posteriores da coxa",secondary:"Glúteos",dose:"3–6 descidas controladas",floor:true,minLevel:"intermediario",equiv:["Ponte de glúteos","Elevação de quadril"],query:"nordic curl assistido posteriores progressão segura"},
+ {name:"Hollow hold",region:"core",kind:"strength",modalities:["calistenia"],primary:"Core profundo",secondary:"Flexores do quadril",dose:"15–40 s",floor:true,timed:30,equiv:["Dead bug","Prancha alta com apoio"],query:"hollow hold posição técnica calistenia iniciante"},
+ {name:"L-sit progressão",region:"core",kind:"strength",modalities:["calistenia"],primary:"Core e flexores do quadril",secondary:"Tríceps e ombros",dose:"10–30 s (joelhos dobrados → pernas esticadas)",floor:true,timed:20,minLevel:"intermediario",equiv:["Hollow hold","Dead bug"],query:"l-sit progressão iniciante tuck hold"},
+ {name:"Prancha alta com apoio",region:"core",kind:"strength",modalities:["calistenia","forca"],primary:"Abdômen e core",secondary:"Ombros e glúteos",dose:"20–40 s com mãos no sofá/cadeira",timed:30,equiv:["Marcha estacionária"],query:"prancha alta inclinada apoio sofá iniciante"}
+);
 const EX={};CATALOG.forEach(e=>EX[e.name]=e);
 /* ============ Modelos de treino (desacoplados dos dias) ============ */
 const TEMPLATES={
@@ -542,16 +658,120 @@ const TEMPLATES={
  "spinning-continuo":{title:"Spinning contínuo",short:"Spinning",type:"CARDIO",kind:"spinning-continuo",note:"Ritmo constante, esforço 4–5/10: dá para conversar em frases curtas.",items:["Spinning em ritmo constante"]},
  "spinning-intervalado":{title:"Spinning intervalado",short:"Intervalado",type:"CARDIO",kind:"spinning-intervalado",note:"Aquecimento, ciclos de forte/leve e desaquecimento — o app avisa cada troca.",items:["Spinning intervalado"]},
  "recuperacao":{title:"Recuperação ativa",short:"Recuperação",type:"RECUPERAÇÃO",kind:"recuperacao",note:"Dia leve. Caminhada e mobilidade sem forçar; concluir é opcional.",items:["Caminhada ou mobilidade leve"]},
+ /* Hyrox adaptado: itens são estações com alvo por nível; o cronômetro da
+    sessão é o "for time" e cada estação se marca como concluída. */
+ "hyrox-base":{title:"Hyrox — Base aeróbica",short:"Hyrox base",type:"HYROX",kind:"hyrox",modality:"hyrox",
+  note:"Base aeróbica adaptada: ritmo sustentável, técnica limpa. Não é a prova oficial — ajuste pelo seu equipamento e nível.",
+  items:[
+   {name:"Corrida",station:"Corrida / bike",doses:{iniciante:"10 min leve ou 1 km",intermediario:"15 min ou 2 km"}},
+   {name:"SkiErg",station:"SkiErg",doses:{iniciante:"500 m ou 3 min",intermediario:"1.000 m ou 5 min"}},
+   {name:"Remo ergômetro",station:"Remo",doses:{iniciante:"500 m ou 3 min",intermediario:"1.000 m ou 5 min"}},
+   {name:"Corrida",station:"Corrida / bike (volta)",doses:{iniciante:"10 min leve ou 1 km",intermediario:"15 min ou 2 km"}}
+  ]},
+ "hyrox-estacoes":{title:"Hyrox — Estações",short:"Estações",type:"HYROX",kind:"hyrox",modality:"hyrox",
+  note:"Estações clássicas adaptadas ao seu equipamento, em sequência e no seu ritmo. Descanse o que precisar entre elas.",
+  items:[
+   {name:"SkiErg",station:"1 · SkiErg",doses:{iniciante:"500 m",intermediario:"1.000 m"}},
+   {name:"Sled push (empurrar trenó)",station:"2 · Sled push",doses:{iniciante:"25 m ou 2 × 10 agachamentos",intermediario:"50 m ou 3 × 12 agachamentos"}},
+   {name:"Sled pull (puxar trenó)",station:"3 · Sled pull",doses:{iniciante:"25 m ou 2 × 10 remadas",intermediario:"50 m ou 3 × 12 remadas"}},
+   {name:"Burpee broad jump",station:"4 · Burpee broad jump",doses:{iniciante:"40 m ou 10 meios burpees",intermediario:"80 m ou 16 meios burpees"}},
+   {name:"Remo ergômetro",station:"5 · Remo",doses:{iniciante:"500 m",intermediario:"1.000 m"}},
+   {name:"Farmer's carry",station:"6 · Farmer's carry",doses:{iniciante:"100 m",intermediario:"200 m"}},
+   {name:"Sandbag lunges",station:"7 · Sandbag lunges",doses:{iniciante:"50 m ou 2 × 8 afundos",intermediario:"100 m ou 3 × 10 afundos"}},
+   {name:"Wall balls",station:"8 · Wall balls",doses:{iniciante:"30 arremessos",intermediario:"75 arremessos"}}
+  ]},
+ "hyrox-simulado":{title:"Hyrox — Simulado curto",short:"Simulado",type:"HYROX",kind:"hyrox",modality:"hyrox",
+  note:"Simulado curto adaptado: corrida/bike entre estações, cronômetro correndo (for time). Pare se a técnica desmontar.",
+  items:[
+   {name:"Corrida",station:"Corrida / bike",doses:{iniciante:"500 m ou 3 min",intermediario:"1 km ou 5 min"}},
+   {name:"SkiErg",station:"SkiErg",doses:{iniciante:"250 m",intermediario:"500 m"}},
+   {name:"Corrida",station:"Corrida / bike",doses:{iniciante:"500 m ou 3 min",intermediario:"1 km ou 5 min"}},
+   {name:"Burpee broad jump",station:"Burpee broad jump",doses:{iniciante:"20 m ou 6 meios burpees",intermediario:"40 m ou 10 meios burpees"}},
+   {name:"Corrida",station:"Corrida / bike",doses:{iniciante:"500 m ou 3 min",intermediario:"1 km ou 5 min"}},
+   {name:"Farmer's carry",station:"Farmer's carry",doses:{iniciante:"50 m",intermediario:"100 m"}},
+   {name:"Corrida",station:"Corrida / bike",doses:{iniciante:"500 m ou 3 min",intermediario:"1 km ou 5 min"}},
+   {name:"Wall balls",station:"Wall balls",doses:{iniciante:"20 arremessos",intermediario:"40 arremessos"}}
+  ]},
+ "hyrox-forca":{title:"Hyrox — Força complementar",short:"Força compl.",type:"HYROX",kind:"hyrox-forca",modality:"hyrox",
+  note:"Força para sustentar as estações: séries controladas, carga desafiadora com técnica.",
+  items:["Agachamento com halter","Levantamento terra romeno","Remada curvada com halteres","Farmer's carry","Sandbag lunges","Dead bug"]},
+ /* Calistenia: progressões por nível via byLevel */
+ "cal-empurrar":{title:"Calistenia — Empurrar",short:"Empurrar",type:"CALISTENIA",modality:"calistenia",
+  note:"Empurrar com progressão: domine a faixa de repetições antes de subir o nível no perfil.",
+  items:[
+   {name:"Flexão inclinada",byLevel:{intermediario:"Flexão padrão"}},
+   {name:"Pike push-up",byLevel:{intermediario:"Handstand encostado na parede"}},
+   {name:"Mergulho entre cadeiras",byLevel:{intermediario:"Mergulho nas paralelas"}},
+   {name:"Flexão na parede",byLevel:{intermediario:"Flexão diamante"}},
+   "Prancha alta com apoio"]},
+ "cal-puxar":{title:"Calistenia — Puxar",short:"Puxar",type:"CALISTENIA",modality:"calistenia",
+  note:"Puxar sem barra também funciona: o plano usa só o que o seu perfil tem.",
+  items:[
+   {name:"Remada invertida",byLevel:{intermediario:"Barra fixa"}},
+   {name:"Barra fixa assistida com elástico",byLevel:{intermediario:"Barra fixa"}},
+   {name:"Remada nas argolas",byLevel:{intermediario:"Elevação de pernas suspenso"}},
+   "Bird dog",
+   "Dead bug"]},
+ "cal-pernas-core":{title:"Calistenia — Pernas e core",short:"Pernas/core",type:"CALISTENIA",modality:"calistenia",
+  note:"Pernas com peso corporal e core forte, sem impacto.",
+  items:[
+   {name:"Agachamento com peso corporal",byLevel:{intermediario:"Pistol squat assistido"}},
+   {name:"Afundo para trás",byLevel:{intermediario:"Agachamento búlgaro sem carga"}},
+   {name:"Ponte de glúteos",byLevel:{intermediario:"Nordic curl assistido"}},
+   "Elevação de panturrilha",
+   {name:"Hollow hold",byLevel:{intermediario:"L-sit progressão"}}]},
+ "cal-corpo-inteiro":{title:"Calistenia — Corpo inteiro",short:"Corpo inteiro",type:"CALISTENIA",modality:"calistenia",
+  note:"Sessão completa de peso corporal, boa para 3× na semana.",
+  items:[
+   {name:"Agachamento com peso corporal",byLevel:{intermediario:"Agachamento búlgaro sem carga"}},
+   {name:"Flexão inclinada",byLevel:{intermediario:"Flexão padrão"}},
+   {name:"Remada invertida",byLevel:{intermediario:"Barra fixa"}},
+   {name:"Ponte de glúteos",byLevel:{intermediario:"Nordic curl assistido"}},
+   {name:"Dead bug",byLevel:{intermediario:"Hollow hold"}}]},
+ "cal-habilidades":{title:"Calistenia — Habilidades (opcional)",short:"Habilidades",type:"CALISTENIA",modality:"calistenia",
+  note:"Habilidades progressivas e opcionais: handstand e L-sit com calma, perto de uma parede e sem pressa.",
+  items:[
+   {name:"Pike push-up",byLevel:{intermediario:"Handstand encostado na parede"}},
+   {name:"Hollow hold",byLevel:{intermediario:"L-sit progressão"}},
+   {name:"Flexão inclinada",byLevel:{intermediario:"Flexão declinada"}},
+   "Prancha alta com apoio"]},
  "descanso":{title:"Descanso",short:"Descanso",type:"DESCANSO",kind:"descanso",note:"Recupere-se e prepare o próximo treino. Descanso também é treino.",items:[]}
 };
 const DAY_NAMES=["Segunda","Terça","Quarta","Quinta","Sexta","Sábado","Domingo"];
 const DAY_SHORT=["SEG","TER","QUA","QUI","SEX","SÁB","DOM"];
 const PRESETS={
- "qua-sex-sab":{schedule:{0:"descanso",1:"descanso",2:"forca-b",3:"recuperacao",4:"forca-c",5:"spinning-intervalado",6:"descanso"},time:"07:00"},
- "seg-qua-sex":{schedule:{0:"forca-a",1:"descanso",2:"forca-b",3:"descanso",4:"forca-c",5:"descanso",6:"descanso"},time:"07:00"},
- "cardio":{schedule:{0:"descanso",1:"spinning-continuo",2:"descanso",3:"spinning-continuo",4:"descanso",5:"spinning-intervalado",6:"descanso"},time:"07:00"},
- "leve":{schedule:{0:"recuperacao",1:"descanso",2:"forca-a",3:"descanso",4:"recuperacao",5:"descanso",6:"descanso"},time:"08:00"}
+ "qua-sex-sab":{label:"Qua / Sex / Sáb de manhã (força, força, spinning)",modality:"forca",schedule:{0:"descanso",1:"descanso",2:"forca-b",3:"recuperacao",4:"forca-c",5:"spinning-intervalado",6:"descanso"},time:"07:00"},
+ "seg-qua-sex":{label:"Seg / Qua / Sex (força A, B e C)",modality:"forca",schedule:{0:"forca-a",1:"descanso",2:"forca-b",3:"descanso",4:"forca-c",5:"descanso",6:"descanso"},time:"07:00"},
+ "cardio":{label:"Ter / Qui / Sáb (spinning e intervalado)",modality:"forca",schedule:{0:"descanso",1:"spinning-continuo",2:"descanso",3:"spinning-continuo",4:"descanso",5:"spinning-intervalado",6:"descanso"},time:"07:00"},
+ "leve":{label:"Leve: Seg recuperação / Qua força / Sex recuperação",modality:"forca",schedule:{0:"recuperacao",1:"descanso",2:"forca-a",3:"descanso",4:"recuperacao",5:"descanso",6:"descanso"},time:"08:00"},
+ "hyrox-3x":{label:"Hyrox 3×: Seg base / Qua estações / Sáb simulado curto",modality:"hyrox",schedule:{0:"hyrox-base",1:"descanso",2:"hyrox-estacoes",3:"recuperacao",4:"descanso",5:"hyrox-simulado",6:"descanso"},time:"07:00"},
+ "hyrox-4x":{label:"Hyrox 4×: base, força complementar, estações e simulado",modality:"hyrox",schedule:{0:"hyrox-base",1:"hyrox-forca",2:"descanso",3:"hyrox-estacoes",4:"recuperacao",5:"hyrox-simulado",6:"descanso"},time:"07:00"},
+ "cal-empurrar-puxar-pernas":{label:"Seg empurrar / Qua puxar / Sex pernas e core",modality:"calistenia",schedule:{0:"cal-empurrar",1:"descanso",2:"cal-puxar",3:"descanso",4:"cal-pernas-core",5:"descanso",6:"descanso"},time:"07:00"},
+ "cal-corpo-inteiro-3x":{label:"Corpo inteiro Seg / Qua / Sex",modality:"calistenia",schedule:{0:"cal-corpo-inteiro",1:"descanso",2:"cal-corpo-inteiro",3:"descanso",4:"cal-corpo-inteiro",5:"recuperacao",6:"descanso"},time:"07:00"},
+ "cal-4x":{label:"Calistenia 4×: empurrar, puxar, pernas/core e habilidades",modality:"calistenia",schedule:{0:"cal-empurrar",1:"cal-puxar",2:"descanso",3:"cal-pernas-core",4:"descanso",5:"cal-habilidades",6:"descanso"},time:"07:00"}
 };
+/* ============ Modalidades ============ */
+const MODALITIES={
+ forca:{label:"Força em casa",
+  desc:"Força com halteres e peso corporal, spinning e recuperação — o plano original do FitCasa.",
+  templates:["forca-a","forca-b","forca-c","spinning-continuo","spinning-intervalado","recuperacao","descanso"],
+  defaultPreset:"qua-sex-sab"},
+ hyrox:{label:"Hyrox (adaptado)",
+  desc:"Corrida/bike + estações clássicas adaptadas ao seu equipamento. Adaptação para casa/academia, sem equivalência com a prova oficial.",
+  templates:["hyrox-base","hyrox-estacoes","hyrox-simulado","hyrox-forca","recuperacao","descanso"],
+  defaultPreset:"hyrox-3x"},
+ calistenia:{label:"Calistenia",
+  desc:"Peso corporal com progressões por nível: empurrar, puxar, pernas/core, corpo inteiro e habilidades opcionais.",
+  templates:["cal-empurrar","cal-puxar","cal-pernas-core","cal-corpo-inteiro","cal-habilidades","recuperacao","descanso"],
+  defaultPreset:"cal-empurrar-puxar-pernas"}
+};
+const EQUIP_LABEL={halteres:"halteres",bike:"bicicleta/spinning",barra:"barra fixa",paralelas:"paralelas",
+ argolas:"argolas",elasticos:"elásticos",corrida:"corrida (rua/esteira)",remo:"remo/SkiErg",
+ sled:"sled/trenó",wallball:"wall ball"};
+const EQUIP_KEYS=Object.keys(EQUIP_LABEL);
+function modalityOf(p){return (p&&MODALITIES[p.modality])?p.modality:"forca"}
+function modalityLabel(p){return MODALITIES[modalityOf(p)].label}
+function presetsFor(modality){return Object.keys(PRESETS).filter(k=>PRESETS[k].modality===modality)}
 /* ============ Estado, perfis e migração ============ */
 const STORE_KEY="fitcasa.v2";
 const $=s=>document.querySelector(s);
@@ -559,20 +779,44 @@ const $$=s=>[...document.querySelectorAll(s)];
 const uid=()=> "p"+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const todayISO=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
 const todayDayIndex=()=> (new Date().getDay()+6)%7; /* 0=segunda */
-function defaultProfile(name,presetKey,level,time){
- const preset=PRESETS[presetKey]||PRESETS["qua-sex-sab"];
- return {id:uid(),name:name||"Você",createdAt:Date.now(),startDate:todayISO(),
+function defaultEquipment(modality){
+ const eq={corporal:false};EQUIP_KEYS.forEach(k=>eq[k]=false);
+ if(modality==="hyrox"){eq.halteres=true;eq.bike=true}
+ else if(modality==="calistenia"){/* peso corporal; barra etc. são opt-in */}
+ else{eq.halteres=true;eq.bike=true}
+ return eq;
+}
+function defaultProfile(name,presetKey,level,time,modality){
+ const mod=MODALITIES[modality]?modality:((PRESETS[presetKey]||{}).modality||"forca");
+ const preset=(PRESETS[presetKey]&&PRESETS[presetKey].modality===mod)
+  ?PRESETS[presetKey]:PRESETS[MODALITIES[mod].defaultPreset];
+ return {id:uid(),name:name||"Você",createdAt:Date.now(),startDate:todayISO(),modality:mod,
   level:level||"iniciante",targetTime:time||preset.time,durationTarget:40,restSeconds:60,autoRest:true,mediaNotify:true,
-  equipment:{halteres:true,bike:true,corporal:false},
+  equipment:defaultEquipment(mod),
   restrictions:{semImpacto:false,semChao:false},
   schedule:{...preset.schedule},
   spinning:{cycles:5,forte:1,leve:2,warm:5,cool:5}};
+}
+/* Perfis antigos/importados sem modalidade viram Força em casa, sem perder nada. */
+function normalizeProfile(p){
+ if(!p||typeof p!=="object")return p;
+ if(!MODALITIES[p.modality])p.modality="forca";
+ const eq=defaultEquipment(p.modality);
+ p.equipment={...eq,...(p.equipment||{})};
+ if(p.equipment.corporal)EQUIP_KEYS.forEach(k=>p.equipment[k]=false);
+ p.restrictions={semImpacto:false,semChao:false,...(p.restrictions||{})};
+ p.spinning={cycles:5,forte:1,leve:2,warm:5,cool:5,...(p.spinning||{})};
+ if(!p.schedule||typeof p.schedule!=="object")
+  p.schedule={...PRESETS[MODALITIES[p.modality].defaultPreset].schedule};
+ for(let d=0;d<7;d++)if(!TEMPLATES[p.schedule[d]])p.schedule[d]="descanso";
+ if(p.level!=="intermediario")p.level="iniciante";
+ return p;
 }
 function emptyData(){return {sessions:{},history:[],freeHistory:[],freeSelection:[],lastExercise:{}}}
 let store={profiles:[],activeId:null,data:{}};
 function loadStore(){
  try{const raw=JSON.parse(localStorage.getItem(STORE_KEY)||"null");
-  if(raw&&Array.isArray(raw.profiles)){store=raw;return true}
+  if(raw&&Array.isArray(raw.profiles)){store=raw;store.profiles.forEach(normalizeProfile);return true}
  }catch(e){}
  return false;
 }
@@ -1045,26 +1289,73 @@ function sessionElapsed(s){
  const end=s.pausedAt||Date.now();
  return (s.accumulated||0)+Math.max(0,Math.floor((end-s.startedAt)/1000));
 }
-function exerciseDone(s,i,week,level){
+function setsNeeded(tpl,week,level,index){
+ if(!tpl||tpl.kind==="hyrox")return 1; /* estação: marcar como concluída */
+ if(tpl.kind)return 1; /* spinning/recuperação: item único */
+ return setsFor(week,level,index);
+}
+function exerciseDone(s,i,week,level,tpl){
  const arr=(s.sets&&s.sets[i])||[];
- const n=setsFor(week,level,i);
+ const n=setsNeeded(tpl||templateFor(selectedDay),week,level,i);
  return arr.slice(0,n).filter(Boolean).length>=n;
 }
-function equipmentWarning(ex){
- const p=profile();if(!p)return "";
- const eq=p.equipment||{};
- if(ex.equip==="halteres"&&(eq.corporal||!eq.halteres))return "Sem halteres neste perfil — alternativa: "+(ex.alt||"versão sem carga");
- if(ex.equip==="bike"&&(eq.corporal||!eq.bike))return "Sem bicicleta neste perfil — alternativa: "+(ex.alt||"caminhada em ritmo constante");
- if(p.restrictions&&p.restrictions.semChao&&ex.floor)return "Exercício no chão (restrição do perfil) — adapte para uma versão em pé/cadeira se preferir";
- return "";
+/* ============ Compatibilidade com o perfil ============
+   No plano, só entra exercício compatível (modalidade, equipamentos, nível e
+   restrições). Incompatível é substituído pelo equivalente compatível ou sai
+   da sessão. No avulso, o catálogo é inteiro e o selo só informa. */
+function equipNeeds(ex){
+ if(!ex||!ex.equip)return [];
+ return Array.isArray(ex.equip)?ex.equip:[ex.equip];
 }
+function incompatibilityReasons(ex,p){
+ if(!ex||!p)return ["exercício desconhecido"];
+ const reasons=[];
+ if(!(ex.modalities||["forca"]).includes(modalityOf(p)))
+  reasons.push("modalidade "+(ex.modalities||["forca"]).map(m=>MODALITIES[m]?MODALITIES[m].label:m).join("/"));
+ const eq=p.equipment||{};
+ equipNeeds(ex).forEach(k=>{if(eq.corporal||!eq[k])reasons.push("requer "+(EQUIP_LABEL[k]||k))});
+ if(p.restrictions&&p.restrictions.semImpacto&&ex.impact)reasons.push("tem impacto");
+ if(p.restrictions&&p.restrictions.semChao&&ex.floor)reasons.push("é no chão");
+ if(ex.minLevel==="intermediario"&&p.level!=="intermediario")reasons.push("progressão de nível intermediário");
+ return reasons;
+}
+function isCompatible(ex,p){return incompatibilityReasons(ex,p).length===0}
+function compatBadge(ex,p){
+ const reasons=incompatibilityReasons(ex,p);
+ if(!reasons.length)return '<span class="compat-badge">✓ Compatível com seu perfil</span>';
+ return '<span class="compat-badge needs">Fora do seu perfil: '+esc(reasons.join(" · "))+"</span>";
+}
+/* Resolve os itens de um modelo para o perfil: aplica progressão por nível,
+   filtra incompatíveis substituindo pelo equivalente e escala a dose. */
+function resolveItems(tpl,p,week){
+ if(!tpl||!p)return [];
+ const out=[];
+ (tpl.items||[]).forEach(item=>{
+  const spec=typeof item==="string"?{name:item}:item;
+  let name=(spec.byLevel&&spec.byLevel[p.level])||spec.name;
+  let ex=EX[name];
+  if(!ex)return;
+  if(!isCompatible(ex,p)){
+   const equivs=[...(spec.equiv||[]),...(ex.equiv||[])];
+   const found=equivs.map(n=>EX[n]).find(e=>e&&isCompatible(e,p));
+   if(!found)return; /* sem equivalente compatível: sai da sessão, sem bloquear */
+   ex=found;name=found.name;
+  }
+  let dose=(spec.doses&&(spec.doses[p.level]||spec.doses.iniciante))||spec.dose||ex.dose;
+  if(tpl.kind==="hyrox"&&week===4)dose+=" · semana leve: ~60% do volume";
+  else if(tpl.kind==="hyrox"&&week===1)dose+=" · ritmo confortável";
+  out.push({name,ex,dose,station:spec.station||null,substituted:name!==spec.name});
+ });
+ return out;
+}
+function sessionItems(tpl,p,week){return resolveItems(tpl,p,week||selectedWeek)}
 function renderProfiles(){
  const p=profile();
  $("#profileSelect").innerHTML=store.profiles.map(x=>'<option value="'+x.id+'"'+(p&&x.id===p.id?" selected":"")+">"+esc(x.name)+"</option>").join("");
  if(p){
   const days=Object.keys(p.schedule).filter(d=>p.schedule[d]!=="descanso")
    .map(d=>DAY_SHORT[d]+" "+TEMPLATES[p.schedule[d]].short).join(" · ");
-  $("#profileSummary").textContent=p.name+" · "+(p.level==="intermediario"?"intermediário":"iniciante")+" · alvo "+(p.targetTime||"—")+" · semana "+currentWeek(p)+" de 4"+(days?" · "+days:" · nenhum dia configurado");
+  $("#profileSummary").textContent=p.name+" · "+modalityLabel(p)+" · "+(p.level==="intermediario"?"intermediário":"iniciante")+" · alvo "+(p.targetTime||"—")+" · semana "+currentWeek(p)+" de 4"+(days?" · "+days:" · nenhum dia configurado");
  }
 }
 function nextWorkout(){
@@ -1093,7 +1384,7 @@ function renderNext(){
  const tpl=TEMPLATES[next.templateId];
  const when=next.offset===0?"Hoje":next.offset===1?"Amanhã":DAY_NAMES[next.day];
  $("#nextWhen").textContent=when+" · "+tpl.title+(p.targetTime?" · alvo "+p.targetTime:"");
- $("#nextDetail").textContent="Semana "+next.week+" ("+weekLabel(next.week)+") · "+DAY_NAMES[next.day]+" · duração alvo "+p.durationTarget+" min";
+ $("#nextDetail").textContent=modalityLabel(p)+" · Semana "+next.week+" ("+weekLabel(next.week)+") · "+DAY_NAMES[next.day]+" · duração alvo "+p.durationTarget+" min";
  $("#goNext").onclick=()=>{
   selectedWeek=next.week;selectedDay=next.day;$("#week").value=String(selectedWeek);
   render();document.querySelector("#session").scrollIntoView({behavior:"smooth",block:"start"});
@@ -1115,7 +1406,12 @@ function renderDays(){
 }
 function renderSpinningBox(tpl,s){
  const box=$("#spinningBox");const p=profile();
- if(!tpl.kind||tpl.kind==="descanso"){box.innerHTML="";return}
+ if(tpl.kind==="hyrox"){
+  box.innerHTML='<div class="spinning-box"><div class="phase">Estações em sequência · for time</div>'+
+   '<p class="muted" style="margin:0">Inicie o cronômetro do treino e marque cada estação ao concluir. Transições livres; descanse o que precisar. Adaptação para casa/academia, sem equivalência com a prova oficial.</p></div>';
+  return;
+ }
+ if(!tpl.kind||tpl.kind==="descanso"||tpl.kind==="hyrox-forca"){box.innerHTML="";return}
  if(tpl.kind==="spinning-intervalado"){
   const sp=p.spinning;
   const totalMin=sp.warm+sp.cycles*(sp.forte+sp.leve)+sp.cool;
@@ -1126,7 +1422,7 @@ function renderSpinningBox(tpl,s){
   $("#spinStop").onclick=()=>{stopSpinning();$("#spinPhase").textContent="Intervalado parado"};
  }else if(tpl.kind==="spinning-continuo"){
   box.innerHTML='<div class="spinning-box"><div class="phase">Ritmo constante</div>'+
-   '<p class="muted" style="margin:0">Esforço 4–5/10 pela duração alvo do perfil ('+p.durationTarget+' min) ou ajuste no timer.</p>'+
+   '<p class="muted" style="margin:0">'+(p.equipment&&p.equipment.bike&&!p.equipment.corporal?"Esforço 4–5/10 na bike":"Sem bike neste perfil: marcha estacionária/caminhada em ritmo constante")+' pela duração alvo do perfil ('+p.durationTarget+' min) ou ajuste no timer.</p>'+
    '<div class="controls"><button class="primary" id="spinStart" type="button">▶ Iniciar timer de '+p.durationTarget+' min</button></div></div>';
   $("#spinStart").onclick=()=>{
    ensureSessionStarted();
@@ -1188,10 +1484,11 @@ function renderSession(){
  $("#sessionTitle").textContent=tpl.title;
  $("#sessionNote").textContent=tpl.note;
  const isRest=tpl.kind==="descanso";
- const doneCount=tpl.items.filter((name,i)=>exerciseDone(s,i,selectedWeek,p.level)).length;
- const pct=tpl.items.length?Math.round(doneCount/tpl.items.length*100):0;
+ const items=sessionItems(tpl,p,selectedWeek);
+ const doneCount=items.filter((it,i)=>exerciseDone(s,i,selectedWeek,p.level,tpl)).length;
+ const pct=items.length?Math.round(doneCount/items.length*100):0;
  $("#sessionProgressWrap").style.display=isRest?"none":"";
- $("#dayProgressText").textContent=doneCount+" de "+tpl.items.length+" exercícios ("+pct+"%)";
+ $("#dayProgressText").textContent=doneCount+" de "+items.length+(tpl.kind==="hyrox"?" estações":" exercícios")+" ("+pct+"%)";
  $("#dayBar").style.width=pct+"%";
  const startBtn=$("#startSession");
  startBtn.style.display=isRest?"none":"";
@@ -1203,27 +1500,27 @@ function renderSession(){
  const data=pdata();
  $("#exercises").innerHTML=isRest
   ?'<p class="muted">Dia de descanso na grade de '+esc(p.name)+'. Nenhum exercício obrigatório — aproveite a recuperação.</p>'
-  :tpl.items.map((name,i)=>{
-   const ex=EX[name];if(!ex)return "";
-   const nSets=tpl.kind?1:setsFor(selectedWeek,p.level,i);
+  :(items.length?items:[null]).map((it,i)=>{
+   if(!it)return '<p class="muted">Nenhum exercício compatível com este perfil neste modelo. Ajuste equipamentos/restrições em ⚙ Configurar ou escolha outro treino na grade.</p>';
+   const name=it.name,ex=it.ex;
+   const nSets=setsNeeded(tpl,selectedWeek,p.level,i);
    const arr=(s.sets&&s.sets[i])||[];
-   const done=exerciseDone(s,i,selectedWeek,p.level);
-   const warn=equipmentWarning(ex);
+   const done=exerciseDone(s,i,selectedWeek,p.level,tpl);
    const last=data.lastExercise[name];
    const log=(s.logs&&s.logs[i])||{};
-   const setsHtml=tpl.kind?"":'<div class="sets-row"><span class="sets-label">Séries:</span>'+Array.from({length:nSets},(_,k)=>
-     '<button type="button" class="set-dot'+(arr[k]?" done":"")+'" data-set="'+i+":"+k+'" aria-pressed="'+!!arr[k]+'" aria-label="Série '+(k+1)+" de "+esc(name)+(arr[k]?", concluída":"")+'">'+(arr[k]?"✓":(k+1))+"</button>").join("")+"</div>";
-   const logHtml=tpl.kind?"":'<div class="log-row">'+
-     '<label>Repetições feitas<input type="text" inputmode="numeric" data-log-reps="'+i+'" value="'+esc(log.reps||"")+'" placeholder="Ex.: 12, 11, 10"></label>'+
+   const showSets=!tpl.kind||tpl.kind==="hyrox"||tpl.kind==="hyrox-forca";
+   const setsHtml=!showSets?"":'<div class="sets-row"><span class="sets-label">'+(tpl.kind==="hyrox"?"Estação:":"Séries:")+'</span>'+Array.from({length:nSets},(_,k)=>
+     '<button type="button" class="set-dot'+(arr[k]?" done":"")+'" data-set="'+i+":"+k+'" aria-pressed="'+!!arr[k]+'" aria-label="'+(tpl.kind==="hyrox"?"Estação concluída: ":"Série "+(k+1)+" de ")+esc(name)+(arr[k]?", concluída":"")+'">'+(arr[k]?"✓":(k+1))+"</button>").join("")+"</div>";
+   const logHtml=!showSets?"":'<div class="log-row">'+
+     '<label>'+(tpl.kind==="hyrox"?"Tempo / reps feitos":"Repetições feitas")+'<input type="text" data-log-reps="'+i+'" value="'+esc(log.reps||"")+'" placeholder="'+(tpl.kind==="hyrox"?"Ex.: 4:30 ou 50 reps":"Ex.: 12, 11, 10")+'"></label>'+
      '<label>Carga (kg)<input type="text" inputmode="decimal" data-log-load="'+i+'" value="'+esc(log.load||"")+'" placeholder="Ex.: 8"></label></div>'+
-     (last?'<div class="last-time">Última vez: '+esc(last.reps||"—")+" reps"+(last.load?" · "+esc(last.load)+" kg":"")+" · "+new Date(last.date).toLocaleDateString("pt-BR")+"</div>":"");
+     (last?'<div class="last-time">Última vez: '+esc(last.reps||"—")+(tpl.kind==="hyrox"?"":" reps")+(last.load?" · "+esc(last.load)+" kg":"")+" · "+new Date(last.date).toLocaleDateString("pt-BR")+"</div>":"");
    const timerBtn=ex.timed
      ?'<button type="button" class="primary" data-timed="'+i+'">▶ Timer de '+ex.timed+' s</button>'
-     :(tpl.kind?"":'<button type="button" data-rest-for="'+i+'">Descanso '+p.restSeconds+' s</button>');
+     :((tpl.kind&&tpl.kind!=="hyrox"&&tpl.kind!=="hyrox-forca")?"":'<button type="button" data-rest-for="'+i+'">Descanso '+p.restSeconds+' s</button>');
    return '<article class="exercise'+(done?" done":"")+'"><div class="exercise-with-map">'+muscleMapSvg(ex.region)+
-    '<div><div class="name">'+esc(name)+'</div><div class="details">'+esc(ex.dose)+(tpl.kind?"":" · "+nSets+(nSets===1?" série":" séries"))+"</div>"+
+    '<div><div class="name">'+esc(it.station?it.station+(it.substituted?" (adaptado)":"")+" — "+name:name)+'</div><div class="details">'+esc(it.dose)+((tpl.kind&&tpl.kind!=="hyrox-forca")?"":" · "+nSets+(nSets===1?" série":" séries"))+"</div>"+
     '<div class="muscle-labels"><span>Principal: '+esc(ex.primary)+'</span><span>Auxiliar: '+esc(ex.secondary)+"</span></div>"+
-    (warn?'<span class="tag warn">⚠ '+esc(warn)+"</span>":"")+
     "</div></div>"+setsHtml+logHtml+
     '<div class="exercise-actions">'+timerBtn+'<button type="button" data-technique="'+esc(name)+'">Técnica</button></div></article>';
   }).join("");
@@ -1236,8 +1533,9 @@ function renderSession(){
   saveStore();renderSession();renderDays();
   if(!wasDone&&profile().autoRest&&!sess.finished){
    const tplNow=templateFor(selectedDay);
-   const allDone=tplNow.items.every((name,idx)=>exerciseDone(sess,idx,selectedWeek,profile().level));
-   if(!allDone)startRestTimer(profile().restSeconds,"Após série de "+tplNow.items[i]);
+   const itemsNow=sessionItems(tplNow,profile(),selectedWeek);
+   const allDone=itemsNow.every((it,idx)=>exerciseDone(sess,idx,selectedWeek,profile().level,tplNow));
+   if(!allDone&&tplNow.kind!=="hyrox")startRestTimer(profile().restSeconds,"Após série de "+(itemsNow[i]?itemsNow[i].name:"exercício"));
   }
  });
  $$("[data-log-reps],[data-log-load]").forEach(input=>{
@@ -1250,12 +1548,12 @@ function renderSession(){
   };
  });
  $$("[data-timed]").forEach(b=>b.onclick=()=>{
-  const ex=EX[tpl.items[+b.dataset.timed]];ensureSessionStarted();
+  const ex=items[+b.dataset.timed].ex;ensureSessionStarted();
   dockStart({mode:"work",title:ex.name,short:ex.name,subtitle:"Exercício por tempo",seconds:ex.timed,beeps:2,
    doneBody:ex.name+" concluído. Hora de descansar.",
    onDone:()=>{if(profile().autoRest)startRestTimer(profile().restSeconds,"Após "+ex.name);else releaseWakeLockIfIdle()}});
  });
- $$("[data-rest-for]").forEach(b=>b.onclick=()=>startRestTimer(profile().restSeconds,"Entre séries de "+tpl.items[+b.dataset.restFor]));
+ $$("[data-rest-for]").forEach(b=>b.onclick=()=>startRestTimer(profile().restSeconds,"Entre séries de "+items[+b.dataset.restFor].name));
  $$("[data-technique]").forEach(b=>b.onclick=()=>openTechnique(b.dataset.technique));
  const finishBtn=$("#finish");
  finishBtn.style.display=isRest?"none":"";
@@ -1281,22 +1579,23 @@ $("#startSession").onclick=()=>{
 };
 $("#finish").onclick=()=>{
  const p=profile(),tpl=templateFor(selectedDay),s=getSession(true),data=pdata();
- const doneCount=tpl.items.filter((name,i)=>exerciseDone(s,i,selectedWeek,p.level)).length;
- if(tpl.items.length&&doneCount<tpl.items.length){
-  const ok=confirm("Você concluiu "+doneCount+" de "+tpl.items.length+" exercícios. Concluir o treino mesmo assim?");
+ const items=sessionItems(tpl,p,selectedWeek);
+ const doneCount=items.filter((it,i)=>exerciseDone(s,i,selectedWeek,p.level,tpl)).length;
+ if(items.length&&doneCount<items.length){
+  const ok=confirm("Você concluiu "+doneCount+" de "+items.length+(tpl.kind==="hyrox"?" estações":" exercícios")+". Concluir o treino mesmo assim?");
   if(!ok)return;
  }
  const now=Date.now();
  s.durationSeconds=sessionElapsed(s);
  s.finished=true;s.completedAt=now;s.pausedAt=null;
- tpl.items.forEach((name,i)=>{
+ items.forEach((it,i)=>{
   const log=(s.logs&&s.logs[i])||{};
-  if(log.reps||log.load)data.lastExercise[name]={reps:log.reps||"",load:log.load||"",date:new Date(now).toISOString()};
+  if(log.reps||log.load)data.lastExercise[it.name]={reps:log.reps||"",load:log.load||"",date:new Date(now).toISOString()};
  });
  const hid="plan-"+selectedWeek+"-"+selectedDay+"-"+now;
  s.historyId=hid;
  data.history.unshift({id:hid,type:"plano",week:selectedWeek,day:selectedDay,templateId:p.schedule[selectedDay],
-  completedAt:new Date(now).toISOString(),durationSeconds:s.durationSeconds});
+  modality:modalityOf(p),completedAt:new Date(now).toISOString(),durationSeconds:s.durationSeconds});
  saveStore();stopSpinning();releaseWakeLock();renderDock();syncMediaSession(true);
  render();$("#shareStatus").textContent="Boa, "+p.name+"! Treino registrado no histórico. Resumo pronto para compartilhar.";
 };
@@ -1326,20 +1625,33 @@ $("#techniqueClose").onclick=()=>$("#techniqueDialog").close();
 $("#techniqueBack").onclick=()=>$("#techniqueDialog").close();
 /* ============ Configuração do perfil ============ */
 function renderScheduleGrid(p){
+ const ids=MODALITIES[modalityOf(p)].templates;
  $("#scheduleGrid").innerHTML=DAY_NAMES.map((label,i)=>
   '<div class="schedule-row"><strong>'+label+'</strong><select data-schedule-day="'+i+'" aria-label="Treino de '+label+'">'+
-  Object.keys(TEMPLATES).map(id=>'<option value="'+id+'"'+(p.schedule[i]===id?" selected":"")+">"+TEMPLATES[id].title+"</option>").join("")+
+  ids.map(id=>'<option value="'+id+'"'+(p.schedule[i]===id?" selected":"")+">"+TEMPLATES[id].title+"</option>").join("")+
   "</select></div>").join("");
+}
+function syncModalityDesc(){
+ const mod=$("#cfgModality").value;
+ $("#cfgModalityDesc").textContent=MODALITIES[mod].desc+" Trocar a modalidade troca os modelos da grade (progresso e histórico são mantidos).";
 }
 function fillConfig(){
  const p=profile();if(!p)return;
- $("#cfgName").value=p.name;$("#cfgLevel").value=p.level;
+ $("#cfgName").value=p.name;$("#cfgModality").value=modalityOf(p);syncModalityDesc();$("#cfgLevel").value=p.level;
  $("#cfgTime").value=p.targetTime||"07:00";$("#cfgDuration").value=String(p.durationTarget);
  $("#cfgRest").value=String(p.restSeconds);$("#cfgStart").value=p.startDate||todayISO();
  $("#cfgAutoRest").checked=!!p.autoRest;
  $("#cfgMediaNotify").checked=p.mediaNotify!==false;
  $("#cfgEquipHalteres").checked=!!p.equipment.halteres;
  $("#cfgEquipBike").checked=!!p.equipment.bike;
+ $("#cfgEquipBarra").checked=!!p.equipment.barra;
+ $("#cfgEquipParalelas").checked=!!p.equipment.paralelas;
+ $("#cfgEquipArgolas").checked=!!p.equipment.argolas;
+ $("#cfgEquipElasticos").checked=!!p.equipment.elasticos;
+ $("#cfgEquipCorrida").checked=!!p.equipment.corrida;
+ $("#cfgEquipRemo").checked=!!p.equipment.remo;
+ $("#cfgEquipSled").checked=!!p.equipment.sled;
+ $("#cfgEquipWallball").checked=!!p.equipment.wallball;
  $("#cfgEquipCorporal").checked=!!p.equipment.corporal;
  $("#cfgSemImpacto").checked=!!p.restrictions.semImpacto;
  $("#cfgSemChao").checked=!!p.restrictions.semChao;
@@ -1353,9 +1665,19 @@ $("#openConfig").onclick=()=>{
  if(!panel.hidden){fillConfig();panel.scrollIntoView({behavior:"smooth",block:"start"})}
 };
 $("#closeConfig").onclick=()=>{$("#configPanel").hidden=true};
+$("#cfgModality").onchange=()=>{
+ syncModalityDesc();
+ const p=profile();if(!p)return;
+ const mod=$("#cfgModality").value;
+ if(mod===modalityOf(p)){renderScheduleGrid(p);return}
+ const temp={...p,modality:mod,schedule:{...PRESETS[MODALITIES[mod].defaultPreset].schedule}};
+ renderScheduleGrid(temp);
+ $("#exportStatus").textContent="Modalidade "+MODALITIES[mod].label+": grade sugerida carregada abaixo. Toque em Salvar para aplicar (histórico e progresso são mantidos).";
+};
 $("#saveConfig").onclick=()=>{
  const p=profile();if(!p)return;
  p.name=$("#cfgName").value.trim()||p.name;
+ p.modality=MODALITIES[$("#cfgModality").value]?$("#cfgModality").value:"forca";
  p.level=$("#cfgLevel").value;
  p.targetTime=$("#cfgTime").value||"07:00";
  p.durationTarget=+$("#cfgDuration").value;
@@ -1363,8 +1685,13 @@ $("#saveConfig").onclick=()=>{
  p.startDate=$("#cfgStart").value||todayISO();
  p.autoRest=$("#cfgAutoRest").checked;
  p.mediaNotify=$("#cfgMediaNotify").checked;
- p.equipment={halteres:$("#cfgEquipHalteres").checked,bike:$("#cfgEquipBike").checked,corporal:$("#cfgEquipCorporal").checked};
- if(p.equipment.corporal){p.equipment.halteres=false;p.equipment.bike=false}
+ p.equipment={halteres:$("#cfgEquipHalteres").checked,bike:$("#cfgEquipBike").checked,
+  barra:$("#cfgEquipBarra").checked,paralelas:$("#cfgEquipParalelas").checked,
+  argolas:$("#cfgEquipArgolas").checked,elasticos:$("#cfgEquipElasticos").checked,
+  corrida:$("#cfgEquipCorrida").checked,remo:$("#cfgEquipRemo").checked,
+  sled:$("#cfgEquipSled").checked,wallball:$("#cfgEquipWallball").checked,
+  corporal:$("#cfgEquipCorporal").checked};
+ if(p.equipment.corporal)EQUIP_KEYS.forEach(k=>p.equipment[k]=false);
  p.restrictions={semImpacto:$("#cfgSemImpacto").checked,semChao:$("#cfgSemChao").checked};
  $$("[data-schedule-day]").forEach(sel=>{p.schedule[sel.dataset.scheduleDay]=sel.value});
  const num=(id,fallback,min,max)=>{const v=parseFloat($(id).value);return isNaN(v)?fallback:Math.min(max,Math.max(min,v))};
@@ -1396,7 +1723,7 @@ $("#deleteProfile").onclick=()=>{
 /* Exportar / importar */
 function profileExportPayload(){
  const p=profile();
- return {app:"fitcasa",version:2,exportedAt:new Date().toISOString(),profile:p,data:pdata()};
+ return {app:"fitcasa",version:3,exportedAt:new Date().toISOString(),profile:p,data:pdata()};
 }
 $("#exportProfile").onclick=()=>{
  const p=profile();if(!p)return;
@@ -1423,11 +1750,11 @@ $("#importProfileFile").onchange=async ev=>{
 function importPayload(payload){
  if(!payload||payload.app!=="fitcasa"||!payload.profile||!payload.profile.schedule)
   throw new Error("formato inválido");
- const base=defaultProfile(payload.profile.name||"Importado","qua-sex-sab");
- const p={...base,...payload.profile,id:uid(),
+ const base=defaultProfile(payload.profile.name||"Importado",null,null,null,payload.profile.modality);
+ const p=normalizeProfile({...base,...payload.profile,id:uid(),
   equipment:{...base.equipment,...(payload.profile.equipment||{})},
   restrictions:{...base.restrictions,...(payload.profile.restrictions||{})},
-  spinning:{...base.spinning,...(payload.profile.spinning||{})}};
+  spinning:{...base.spinning,...(payload.profile.spinning||{})}});
  const data={...emptyData(),...(payload.data||{})};
  spinningActive=false;stopAllTimers(true);
  store.profiles.push(p);store.data[p.id]=data;store.activeId=p.id;
@@ -1444,6 +1771,14 @@ $("#profileSelect").onchange=()=>{
  render();
 };
 let profileDialogMode="create";
+function syncNewProfilePresets(){
+ const mod=$("#newProfileModality").value;
+ $("#newProfileModalityDesc").textContent=MODALITIES[mod].desc;
+ $("#newProfilePreset").innerHTML=presetsFor(mod)
+  .map(k=>'<option value="'+k+'">'+esc(PRESETS[k].label)+"</option>").join("");
+}
+$("#newProfileModality").onchange=syncNewProfilePresets;
+syncNewProfilePresets();
 $("#addProfile").onclick=()=>{
  profileDialogMode="add";
  $("#profileDialogTitle").textContent="Novo perfil";
@@ -1454,30 +1789,31 @@ $("#addProfile").onclick=()=>{
 $("#profileForm").addEventListener("submit",ev=>{
  const name=$("#newProfileName").value.trim();
  if(!name){ev.preventDefault();return}
- const p=defaultProfile(name,$("#newProfilePreset").value,$("#newProfileLevel").value,$("#newProfileTime").value||null);
+ const p=defaultProfile(name,$("#newProfilePreset").value,$("#newProfileLevel").value,$("#newProfileTime").value||null,$("#newProfileModality").value);
  spinningActive=false;stopAllTimers(true);
  store.profiles.push(p);store.data[p.id]=emptyData();store.activeId=p.id;
  saveStore();selectedWeek=1;selectedDay=todayDayIndex();$("#week").value="1";
  render();
 });
 /* ============ Biblioteca ============ */
-let libraryMode="strength",libraryRegion="all";
+let libraryMode="strength",libraryRegion="all",libraryModality="all";
 function renderLibrary(){
  const p=profile();
- const list=CATALOG.filter(x=>x.kind===libraryMode&&(libraryRegion==="all"||x.region===libraryRegion));
+ const list=CATALOG.filter(x=>x.kind===libraryMode&&(libraryRegion==="all"||x.region===libraryRegion)
+  &&(libraryModality==="all"||(x.modalities||["forca"]).includes(libraryModality)));
  $$("[data-library-mode]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.libraryMode===libraryMode)));
  $$("[data-region]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.region===libraryRegion)));
- $("#libraryDescription").textContent=libraryMode==="strength"
-  ?"Movimentos controlados para desenvolver força geral. Escolha uma opção confortável e mantenha a técnica."
-  :"Condicionamento moderado, sem impacto. Alterne movimentos e pausas; mantenha um ritmo em que consiga falar frases curtas.";
+ $$("[data-library-modality]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.libraryModality===libraryModality)));
+ $("#libraryDescription").textContent=(libraryMode==="strength"
+  ?"Movimentos controlados para desenvolver força geral. "
+  :"Condicionamento e estações. ")+list.length+" exercício(s) no filtro atual — catálogo completo, sem esconder nada do seu perfil.";
  $("#libraryCards").innerHTML=list.map(ex=>{
-  const warn=equipmentWarning(ex);
   const action=ex.timed
    ?'<button type="button" class="primary" data-library-timer="'+esc(ex.name)+'">▶ Timer de '+ex.timed+' s</button>'
    :'<button type="button" class="primary" data-library-rest="'+esc(ex.name)+'">Descanso '+(p?p.restSeconds:60)+' s</button>';
   return '<article class="library-card">'+muscleMapSvg(ex.region)+'<div><h3>'+esc(ex.name)+"</h3><p>"+esc(ex.dose)+" · "+REGION_LABEL[ex.region]+"</p>"+
    '<div class="muscle-labels"><span>Principal: '+esc(ex.primary)+'</span><span>Auxiliar: '+esc(ex.secondary)+"</span></div>"+
-   (warn?'<span class="tag warn">⚠ '+esc(warn)+"</span>":"")+
+   compatBadge(ex,p)+
    '<div class="library-actions">'+action+'<button type="button" data-technique="'+esc(ex.name)+'">Técnica</button></div></div></article>';
  }).join("");
  $$("[data-library-timer]").forEach(b=>b.onclick=()=>{
@@ -1489,23 +1825,30 @@ function renderLibrary(){
  $$("#libraryCards [data-technique]").forEach(b=>b.onclick=()=>openTechnique(b.dataset.technique));
 }
 $$("[data-library-mode]").forEach(b=>b.onclick=()=>{libraryMode=b.dataset.libraryMode;libraryRegion="all";renderLibrary()});
+$$("[data-library-modality]").forEach(b=>b.onclick=()=>{libraryModality=b.dataset.libraryModality;renderLibrary()});
 $$("[data-region]").forEach(b=>b.onclick=()=>{libraryRegion=b.dataset.region;renderLibrary()});
 /* ============ Treino livre (por perfil) ============ */
-let freeActive=false,freeStartedAt=0,freeQueue=[],freeIndex=0;
+let freeActive=false,freeStartedAt=0,freeQueue=[],freeIndex=0,freeModality="all";
 function renderFreeChoices(){
- const data=pdata(),selected=new Set(data.freeSelection||[]);
- const catalog=CATALOG.filter(x=>!x.equip||x.equip!=="bike");
+ const data=pdata(),selected=new Set(data.freeSelection||[]),p=profile();
+ /* Avulso: catálogo inteiro, só filtrado pela modalidade escolhida aqui. */
+ const catalog=CATALOG.filter(x=>freeModality==="all"||(x.modalities||["forca"]).includes(freeModality));
+ $$("[data-free-modality]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.freeModality===freeModality)));
  $("#freeExerciseChoices").innerHTML=catalog.map(ex=>
   '<label class="free-choice"><input type="checkbox" data-free-ex="'+esc(ex.name)+'"'+(selected.has(ex.name)?" checked":"")+
-  "><span>"+esc(ex.name)+"<small>"+esc(ex.primary)+" · "+REGION_LABEL[ex.region]+"</small></span></label>").join("");
+  "><span>"+esc(ex.name)+"<small>"+esc(ex.primary)+" · "+REGION_LABEL[ex.region]+" · "+
+  (ex.modalities||["forca"]).map(m=>MODALITIES[m].label).join("/")+"</small>"+compatBadge(ex,p)+"</span></label>").join("");
  $$("[data-free-ex]").forEach(input=>input.onchange=()=>{
-  pdata().freeSelection=$$("[data-free-ex]:checked").map(x=>x.dataset.freeEx);
+  const sel=new Set(pdata().freeSelection||[]);
+  if(input.checked)sel.add(input.dataset.freeEx);else sel.delete(input.dataset.freeEx);
+  pdata().freeSelection=[...sel];
   saveStore();updateFreeCount();
  });
  updateFreeCount();
 }
+$$("[data-free-modality]").forEach(b=>b.onclick=()=>{freeModality=b.dataset.freeModality;renderFreeChoices()});
 function updateFreeCount(){
- const n=$$("[data-free-ex]:checked").length;
+ const n=(pdata().freeSelection||[]).length;
  $("#freeSelectedCount").textContent=n+(n===1?" selecionado":" selecionados");
  $("#freeStart").disabled=n===0||freeActive;
  const status=$("#freeSessionStatus");
@@ -1525,7 +1868,7 @@ $("#freeClear").onclick=()=>{
 function renderFreeHistory(){
  const data=pdata(),list=data.freeHistory||[];
  $("#freeHistory").innerHTML="<h3>Histórico de treinos livres</h3>"+(list.length
-  ?list.slice(0,8).map(x=>'<div class="history-item"><div><strong>'+new Date(x.completedAt).toLocaleString("pt-BR")+" · "+x.exercises.length+" exercícios</strong><span class=\"muted\">"+x.durationMinutes+" min · "+x.workSeconds+" s atividade / "+x.restSeconds+" s pausa</span><div class=\"muted\">"+esc(x.exercises.join(" · "))+'</div></div><button type="button" data-delete-free="'+x.id+'" aria-label="Apagar este treino do histórico">Apagar</button></div>').join("")
+  ?list.slice(0,8).map(x=>'<div class="history-item"><div><strong>'+new Date(x.completedAt).toLocaleString("pt-BR")+" · "+x.exercises.length+" exercícios"+(x.modality&&MODALITIES[x.modality]?" · "+MODALITIES[x.modality].label:"")+"</strong><span class=\"muted\">"+x.durationMinutes+" min · "+x.workSeconds+" s atividade / "+x.restSeconds+" s pausa</span><div class=\"muted\">"+esc(x.exercises.join(" · "))+'</div></div><button type="button" data-delete-free="'+x.id+'" aria-label="Apagar este treino do histórico">Apagar</button></div>').join("")
   :'<p class="muted">Suas sessões concluídas aparecerão aqui.</p>');
  $$("[data-delete-free]").forEach(b=>b.onclick=()=>{
   const d=pdata();d.freeHistory=d.freeHistory.filter(x=>x.id!==b.dataset.deleteFree);
@@ -1534,7 +1877,7 @@ function renderFreeHistory(){
 }
 function startFreeSession(){
  if(freeActive)return;
- freeQueue=$$("[data-free-ex]:checked").map(x=>x.dataset.freeEx);
+ freeQueue=[...(pdata().freeSelection||[])];
  if(!freeQueue.length)return;
  freeActive=true;freeIndex=0;freeStartedAt=Date.now();
  $("#freeWorkTime").disabled=true;$("#freeRestTime").disabled=true;
@@ -1574,7 +1917,7 @@ function finishFreeSession(){
  if(!freeActive)return;
  stopTimer("work");stopTimer("rest");
  const data=pdata();
- data.freeHistory.unshift({id:uid(),completedAt:new Date().toISOString(),
+ data.freeHistory.unshift({id:uid(),modality:modalityOf(profile()),completedAt:new Date().toISOString(),
   durationMinutes:Math.max(1,Math.round((Date.now()-freeStartedAt)/60000)),
   workSeconds:+$("#freeWorkTime").value,restSeconds:+$("#freeRestTime").value,exercises:[...freeQueue]});
  data.freeHistory=data.freeHistory.slice(0,100);
@@ -1598,7 +1941,7 @@ function scheduledSlots(p){
 function renderProgress(){
  const p=profile();if(!p)return;
  const data=pdata(),slots=scheduledSlots(p);
- $("#progressIntro").textContent="Ciclo de 4 semanas de "+p.name+", iniciado em "+new Date(p.startDate+"T12:00:00").toLocaleDateString("pt-BR")+".";
+ $("#progressIntro").textContent="Ciclo de 4 semanas de "+p.name+" ("+modalityLabel(p)+"), iniciado em "+new Date(p.startDate+"T12:00:00").toLocaleDateString("pt-BR")+".";
  $("#weeklyProgress").innerHTML=[1,2,3,4].map(w=>{
   const weekSlots=slots.filter(s=>s.week===w);
   const done=weekSlots.filter(s=>{const sess=data.sessions[w+"-"+s.day];return sess&&sess.finished}).length;
@@ -1623,7 +1966,7 @@ function renderProgress(){
   ?history.slice(0,10).map(h=>{
     const tpl=TEMPLATES[h.templateId]||{title:h.templateId};
     const dur=h.durationSeconds?formatTime(h.durationSeconds):"—";
-    return '<div class="history-item"><div><strong>'+esc(tpl.title)+'</strong><span class="muted">Semana '+h.week+" · "+DAY_NAMES[h.day]+" · "+new Date(h.completedAt).toLocaleDateString("pt-BR")+" · "+dur+'</span></div><button type="button" data-delete-history="'+h.id+'" aria-label="Apagar este registro do histórico">Apagar</button></div>';
+    return '<div class="history-item"><div><strong>'+esc(tpl.title)+'</strong><span class="muted">'+(h.modality&&MODALITIES[h.modality]?MODALITIES[h.modality].label+" · ":"")+"Semana "+h.week+" · "+DAY_NAMES[h.day]+" · "+new Date(h.completedAt).toLocaleDateString("pt-BR")+" · "+dur+'</span></div><button type="button" data-delete-history="'+h.id+'" aria-label="Apagar este registro do histórico">Apagar</button></div>';
    }).join("")
   :'<p class="muted">Nenhum treino do plano concluído ainda neste ciclo.</p>';
  $$("[data-delete-history]").forEach(b=>b.onclick=()=>{
@@ -1653,7 +1996,8 @@ function buildSummaryCanvas(){
  const dark=shareThemeSelect.value==="dark";
  const palette=dark?{bg1:"#263746",bg2:"#14212b",panel:"#1e303b",stroke:"#3b5360",ink:"#ffffff",muted:"#c6d2d8",track:"#40545f"}
   :{bg1:"#ffffff",bg2:"#f1f6f5",panel:"#f4f8f7",stroke:"#dce5e3",ink:"#263746",muted:"#62717a",track:"#dce8e6"};
- const completed=tpl.items.filter((name,i)=>exerciseDone(s,i,selectedWeek,p.level));
+ const items=sessionItems(tpl,p,selectedWeek);
+ const completed=items.filter((it,i)=>exerciseDone(s,i,selectedWeek,p.level,tpl)).map(it=>it.name);
  const secs=s.durationSeconds||0;
  const date=new Date(s.completedAt||Date.now()).toLocaleDateString("pt-BR");
  const duration=secs<60?secs+" s":Math.floor(secs/60)+" min"+(secs%60?" "+(secs%60)+" s":"");
@@ -1664,7 +2008,7 @@ function buildSummaryCanvas(){
  ctx.fillStyle="#08a6a3";ctx.fillRect(0,0,1080,18);ctx.fillRect(76,95,12,105);
  ctx.fillStyle=palette.ink;ctx.font="800 30px system-ui, sans-serif";ctx.fillText("FITCASA",112,125);
  ctx.fillStyle=palette.muted;ctx.font="600 24px system-ui, sans-serif";
- ctx.fillText((p.name+" · SEMANA "+selectedWeek+" · "+DAY_NAMES[selectedDay]).toUpperCase(),76,245);
+ ctx.fillText((p.name+" · "+modalityLabel(p)+" · SEMANA "+selectedWeek+" · "+DAY_NAMES[selectedDay]).toUpperCase(),76,245);
  ctx.fillStyle=palette.ink;ctx.font="800 62px system-ui, sans-serif";
  wrapCanvasText(ctx,tpl.title,900).slice(0,2).forEach((line,i)=>ctx.fillText(line,76,335+i*76));
  roundedRect(ctx,76,505,928,220,28,palette.panel,palette.stroke);
@@ -1672,10 +2016,10 @@ function buildSummaryCanvas(){
  ctx.fillStyle=palette.ink;ctx.font="800 68px system-ui, sans-serif";ctx.fillText(duration,112,637);
  ctx.fillStyle=palette.muted;ctx.font="500 23px system-ui, sans-serif";ctx.fillText(date,112,683);
  ctx.fillStyle=palette.ink;ctx.font="800 28px system-ui, sans-serif";ctx.fillText("PROGRESSO DO DIA",76,800);
- const pct=tpl.items.length?Math.round(completed.length/tpl.items.length*100):100;
+ const pct=items.length?Math.round(completed.length/items.length*100):100;
  ctx.fillStyle="#078f8c";ctx.font="800 48px system-ui, sans-serif";ctx.fillText(pct+"%",76,866);
  ctx.fillStyle=palette.muted;ctx.font="500 24px system-ui, sans-serif";
- ctx.fillText(tpl.items.length?completed.length+" de "+tpl.items.length+" exercícios concluídos":"Recuperação",240,862);
+ ctx.fillText(items.length?completed.length+" de "+items.length+(tpl.kind==="hyrox"?" estações concluídas":" exercícios concluídos"):"Recuperação",240,862);
  roundedRect(ctx,76,900,928,12,6,palette.track);
  if(pct>0)roundedRect(ctx,76,900,928*pct/100,12,6,"#08a6a3");
  ctx.fillStyle=palette.ink;ctx.font="800 25px system-ui, sans-serif";ctx.fillText("FEITO HOJE",76,976);
